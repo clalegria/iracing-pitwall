@@ -11,6 +11,30 @@ app.get('/', (req, res) => {
 });
 
 app.get('/laps', (req, res) => {
+  const { season, car_class, car, track } = req.query;
+
+  const conditions: string[] = [];
+  const params: unknown[] = [];
+
+  if (season) {
+    conditions.push('laps.season = ?');
+    params.push(season);
+  }
+  if (car_class) {
+    conditions.push('cars.class = ?');
+    params.push(car_class);
+  }
+  if (car) {
+    conditions.push('cars.name = ?');
+    params.push(car);
+  }
+  if (track) {
+    conditions.push('tracks.name = ?');
+    params.push(track);
+  }
+
+  const where = conditions.length > 0 ? 'WHERE ' + conditions.join(' AND ') : '';
+
   const laps = db.prepare(`
     SELECT 
       laps.id,
@@ -26,8 +50,9 @@ app.get('/laps', (req, res) => {
     FROM laps
     JOIN cars ON laps.car_id = cars.id
     JOIN tracks ON laps.track_id = tracks.id
+    ${where}
     ORDER BY laps.season, laps.week
-  `).all();
+  `).all(params);
 
   res.json(laps);
 });
