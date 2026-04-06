@@ -164,6 +164,104 @@ function SeasonTable({ laps }: { laps: Lap[] }) {
   )
 }
 
+function SeasonAveragesChart({ seasons }: { seasons: [string, Lap[]][] }) {
+  // Chart wants chronological order (oldest season first)
+  const data = [...seasons]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map((([season, laps], i) => ({
+      index: i,
+      label: season,
+      xLabel: season,
+      gap: laps.reduce((sum, l) => sum + l.gap_percent, 0) / laps.length,
+    })))
+  const n = data.length
+  return (
+    <div style={{ display: 'flex', height: 180 }}>
+      <div style={{
+        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between',
+        padding: '0 8px', fontSize: 9, letterSpacing: '0.08em',
+        userSelect: 'none', lineHeight: 1.5,
+      }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <span style={{ color: '#f87171', fontWeight: 500 }}>SLOWER</span>
+          {Array.from({ length: 6 }, (_, i) => <span key={i} style={{ color: '#f87171' }}>^</span>)}
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          {Array.from({ length: 6 }, (_, i) => <span key={i} style={{ color: '#4ade80' }}>v</span>)}
+          <span style={{ color: '#4ade80', fontWeight: 500 }}>FASTER</span>
+        </div>
+      </div>
+      <ResponsiveContainer width="100%" height="100%">
+        <LineChart data={data}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#2e303a" />
+          <XAxis
+            dataKey="index"
+            type="number"
+            domain={[0, n - 1]}
+            ticks={data.map((_, i) => i)}
+            tickFormatter={(idx: number) => data[idx]?.xLabel ?? ''}
+            tick={{ fontSize: 10, fill: '#9ca3af' }}
+            angle={-30}
+            textAnchor="end"
+            height={40}
+          />
+          <YAxis
+            domain={[100, 'dataMax + 0.1']}
+            tickFormatter={v => `${(v as number).toFixed(1)}%`}
+            width={55}
+            tick={{ fontSize: 11, fill: '#9ca3af' }}
+          />
+          <Tooltip content={<ChartTooltip />} />
+          <Line
+            type="monotone"
+            dataKey="gap"
+            stroke="#6b7280"
+            dot={(props: { cx?: number; cy?: number; index: number; payload: { gap: number } }) => {
+              if (props.cx == null || props.cy == null) return <g key={props.index} />
+              return <circle key={props.index} cx={props.cx} cy={props.cy} r={4}
+                fill={gapBackground(props.payload.gap, 0.85)} stroke="#16171d" strokeWidth={1} />
+            }}
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  )
+}
+
+function SeasonAveragesTable({ seasons, allLaps }: { seasons: [string, Lap[]][], allLaps: Lap[] }) {
+  // Overall is the mean of every individual lap — not the mean of season averages.
+  // This prevents a season with 1 lap from weighing the same as a season with 10.
+  const overallAvg = allLaps.reduce((sum, l) => sum + l.gap_percent, 0) / allLaps.length
+  return (
+    <table className={styles.table}>
+      <thead>
+        <tr>
+          <th>Season</th>
+          <th>Avg Gap (%)</th>
+          <th>Car/Track Combos</th>
+        </tr>
+      </thead>
+      <tbody>
+        {seasons.map(([season, laps]) => {
+          const avg = laps.reduce((sum, l) => sum + l.gap_percent, 0) / laps.length
+          return (
+            <tr key={season} style={{ backgroundColor: gapBackground(avg) }}>
+              <td>{season}</td>
+              <td>{avg.toFixed(3)}%</td>
+              <td>{laps.length}</td>
+            </tr>
+          )
+        })}
+        <tr style={{ backgroundColor: gapBackground(overallAvg), fontWeight: 600, borderTop: '2px solid #2e303a' }}>
+          <td>Overall</td>
+          <td>{overallAvg.toFixed(3)}%</td>
+          <td>{allLaps.length}</td>
+        </tr>
+      </tbody>
+    </table>
+  )
+}
+
 function AllTime() {
   const { laps, loading } = useLaps()
 
@@ -255,6 +353,15 @@ function AllTime() {
       <section className={styles.section}>
         <h2 className={styles.sectionHeading}>10 most recent car/track combos</h2>
         <RecentTable laps={last10} />
+      </section>
+
+      {/* Season averages */}
+      <section className={styles.section}>
+        <h2 className={styles.sectionHeading}>Season averages</h2>
+        <SeasonAveragesChart seasons={seasons} />
+        <div style={{ marginTop: '1rem' }}>
+          <SeasonAveragesTable seasons={seasons} allLaps={laps} />
+        </div>
       </section>
 
       {/* Per-season sections */}
