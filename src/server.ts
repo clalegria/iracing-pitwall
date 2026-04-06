@@ -1,7 +1,9 @@
 import express from 'express';
 import db from './database';
+import cors from 'cors';
 
 const app = express();
+app.use(cors());
 const PORT = 3000;
 
 app.use(express.json());
