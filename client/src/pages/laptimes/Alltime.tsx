@@ -66,6 +66,69 @@ function RecentTable({ laps }: { laps: Lap[] }) {
   )
 }
 
+function SeasonChart({ laps }: { laps: Lap[] }) {
+  // Chart wants chronological order (oldest week first)
+  const sorted = [...laps].sort((a, b) => (a.week ?? 0) - (b.week ?? 0))
+  const data = sorted.map((lap, i) => ({
+    index: i,
+    label: `W${lap.week ?? '—'} - ${lap.car} @ ${lap.track}`,
+    xLabel: lap.week != null ? `W${lap.week}` : '—',
+    gap: lap.gap_percent,
+  }))
+  const n = data.length
+  return (
+    <div style={{ display: 'flex', height: 180 }}>
+      <div style={{
+        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between',
+        padding: '0 8px', fontSize: 9, letterSpacing: '0.08em',
+        userSelect: 'none', lineHeight: 1.5,
+      }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <span style={{ color: '#f87171', fontWeight: 500 }}>SLOWER</span>
+          {Array.from({ length: 6 }, (_, i) => <span key={i} style={{ color: '#f87171' }}>^</span>)}
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          {Array.from({ length: 6 }, (_, i) => <span key={i} style={{ color: '#4ade80' }}>v</span>)}
+          <span style={{ color: '#4ade80', fontWeight: 500 }}>FASTER</span>
+        </div>
+      </div>
+      <ResponsiveContainer width="100%" height="100%">
+        <LineChart data={data}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#2e303a" />
+          <XAxis
+            dataKey="index"
+            type="number"
+            domain={[0, n - 1]}
+            ticks={data.map((_, i) => i)}
+            tickFormatter={(idx: number) => data[idx]?.xLabel ?? ''}
+            tick={{ fontSize: 10, fill: '#9ca3af' }}
+            angle={-45}
+            textAnchor="end"
+            height={40}
+          />
+          <YAxis
+            domain={[100, 'dataMax + 0.1']}
+            tickFormatter={v => `${(v as number).toFixed(1)}%`}
+            width={55}
+            tick={{ fontSize: 11, fill: '#9ca3af' }}
+          />
+          <Tooltip content={<ChartTooltip />} />
+          <Line
+            type="monotone"
+            dataKey="gap"
+            stroke="#6b7280"
+            dot={(props: { cx?: number; cy?: number; index: number; payload: { gap: number } }) => {
+              if (props.cx == null || props.cy == null) return <g key={props.index} />
+              return <circle key={props.index} cx={props.cx} cy={props.cy} r={4}
+                fill={gapBackground(props.payload.gap, 0.85)} stroke="#16171d" strokeWidth={1} />
+            }}
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  )
+}
+
 function SeasonTable({ laps }: { laps: Lap[] }) {
   return (
     <table className={styles.table}>
@@ -168,7 +231,7 @@ function AllTime() {
               height={55}
             />
             <YAxis
-              domain={['dataMin - 0.1', 'dataMax + 0.1']}
+              domain={[100, 'dataMax + 0.1']}
               tickFormatter={v => `${(v as number).toFixed(1)}%`}
               width={55}
               tick={{ fontSize: 11, fill: '#9ca3af' }}
@@ -198,7 +261,13 @@ function AllTime() {
       {seasons.map(([season, seasonLaps]) => (
         <section key={season} id={`season-${season}`} className={styles.section}>
           <h2 className={styles.sectionHeading}>{season}</h2>
-          <SeasonTable laps={seasonLaps} />
+          <p style={{ margin: '0 0 1rem', fontSize: '0.85rem', color: '#9ca3af' }}>
+            Avg gap: {(seasonLaps.reduce((sum, l) => sum + l.gap_percent, 0) / seasonLaps.length).toFixed(3)}%
+          </p>
+          <SeasonChart laps={seasonLaps} />
+          <div style={{ marginTop: '1rem' }}>
+            <SeasonTable laps={seasonLaps} />
+          </div>
         </section>
       ))}
     </div>
