@@ -252,11 +252,11 @@ git commit -m "short description of what was added/changed"
 ## Deferred / Future Work
 
 - **Docker + Cloudflare Tunnel:** containerise the app for permanent home server deployment with external HTTPS access
-- **Garage 61 API integration:** automatic lap time sync after each race
+- **Garage 61 API integration:** automatic lap time sync after each race - this may be dropped and replaced by the iRacing API itself
 - **iRacing Data API integration:** world record benchmarks per season, schedule data
 - **Season schedule view:** auto-generated week grid with ownership indicators and race times
 - **Filtering UI:** dropdowns for season/class/car/track on laptimes pages
-- **More chart types:** per-class heatmap, per-car progress, per-track history
+- **More chart types:** per-car progress, per-track history
 - **Race performance section:** results, positions, iRating changes
 - **Purchase history section:** content bought, spend tracking, yearly summaries
 - **Wishlist section:** tracks/cars of interest with priority ratings and cost calculator
