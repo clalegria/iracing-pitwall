@@ -323,8 +323,8 @@ function Laptimes() {
 
   return (
     <div className={styles.page}>
-      <h1>iRacing PITWALL - Laptimes</h1>
-      <p style={{ margin: '0 0 1rem', fontSize: '0.85rem', color: '#9ca3af' }}>
+      <h1>Laptimes</h1>
+      <p className={styles.note}>
         This page shows the performance gap between the best laptime in a given car/track combo, compared to the best laptime registered in Garage 61 for the same combo in the same season.
         Fixed setup laptimes, are compared only to fixed setup benchmarks.
       </p>
@@ -395,7 +395,7 @@ function Laptimes() {
       <Collapsible title="Per season">
         {seasons.map(([season, seasonLaps]) => (
           <Collapsible key={season} title={season} defaultOpen={false} nested>
-            <p style={{ margin: '0 0 1rem', fontSize: '0.85rem', color: '#9ca3af' }}>
+            <p className={styles.note}>
               Avg gap: {(seasonLaps.reduce((sum, l) => sum + l.gap_percent, 0) / seasonLaps.length).toFixed(3)}%
             </p>
             <SeasonChart laps={seasonLaps} />
@@ -405,7 +405,7 @@ function Laptimes() {
           </Collapsible>
         ))}
       </Collapsible>
-      <p style={{ margin: '0 0 1rem', fontSize: '0.85rem', color: '#9ca3af' }}>
+      <p className={styles.note}>
         Developed by Claudio Alegria, 2026. And by Anthropic's Claude Code. Mostly by Claude Code.
       </p>
     </div>

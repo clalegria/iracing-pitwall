@@ -5,7 +5,7 @@
   --bg: #16171d;
   --border: #2e303a;
   --code-bg: #1f2028;
-  --accent: #c084fc;
+  --accent: #1e25f2;
   --accent-bg: rgba(192, 132, 252, 0.15);
   --accent-border: rgba(192, 132, 252, 0.5);
   --shadow:
@@ -15,7 +15,7 @@
   --heading: 'DM Mono', ui-monospace, Consolas, monospace;
   --mono: ui-monospace, Consolas, monospace;
 
-  font: 13px/145% var(--sans);
+  font: 15px/145% var(--sans);
   letter-spacing: 0.18px;
   color-scheme: dark;
   color: var(--text);
@@ -57,13 +57,13 @@ h2 {
 }
 
 h1 {
-  font-size: 32px;
+  font-size: 36px;
   letter-spacing: -0.5px;
   margin: 24px 0;
 }
 
 h2 {
-  font-size: 18px;
+  font-size: 20px;
   line-height: 118%;
   letter-spacing: -0.2px;
   margin: 0 0 8px;
@@ -82,4 +82,39 @@ code {
   line-height: 135%;
   padding: 4px 8px;
   background: var(--code-bg);
+}
+
+.app-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  height: 48px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.app-nav__brand {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.app-nav__links {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.app-nav__links a {
+  color: var(--text);
+  text-decoration: none;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.app-nav__links a:hover {
+  color: var(--text-h);
 }

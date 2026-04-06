@@ -4,8 +4,11 @@ import Laptimes from './pages/laptimes/Laptimes'
 function App() {
   return (
     <div>
-      <nav>
-        <Link to="/laptimes">Laptimes</Link>
+      <nav className="app-nav">
+        <span className="app-nav__brand">iRacing Pitwall</span>
+        <div className="app-nav__links">
+          <Link to="/laptimes">Laptimes</Link>
+        </div>
       </nav>
       <Routes>
         <Route path="/laptimes" element={<Laptimes />} />
