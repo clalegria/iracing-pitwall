@@ -329,7 +329,7 @@ function Laptimes() {
         Fixed setup laptimes, are compared only to fixed setup benchmarks.
       </p>
 
-      <Collapsible title="Gap to benchmark over time (%)">
+      <Collapsible title="All-time laptimes">
         <div style={{ display: 'flex', height: 300 }}>
           <div style={{
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between',
