@@ -6,8 +6,8 @@
   --border: #2e303a;
   --code-bg: #1f2028;
   --accent: #1e25f2;
-  --accent-bg: rgba(192, 132, 252, 0.15);
-  --accent-border: rgba(192, 132, 252, 0.5);
+  --accent-bg: rgba(7, 3, 244, 0.219);
+  --accent-border: rgba(61, 44, 255, 0.5);
   --shadow:
     rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
 
@@ -91,13 +91,13 @@ code {
   padding: 0 2rem;
   height: 48px;
   border-bottom: 1px solid var(--border);
-  background: var(--bg);
+  background: #1e2028;
 }
 
 .app-nav__brand {
   font-size: 14px;
   font-weight: 600;
-  color: var(--accent);
+  color: #c0c4cc;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
