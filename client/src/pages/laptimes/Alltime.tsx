@@ -2,15 +2,18 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { useLaps } from '../../hooks/useLaps'
 import type { Lap } from '../../hooks/useLaps'
 import { formatLaptime, formatGapMs } from '../../utils/formatLaptime'
+import { gapBackground } from '../../utils/gapStyle'
 import styles from './Alltime.module.css'
 
-function gapClass(gapPercent: number): string {
-  if (gapPercent <= 101)   return styles.gapExcellent
-  if (gapPercent <= 101.5) return styles.gapGood
-  if (gapPercent <= 102)   return styles.gapOk
-  if (gapPercent <= 102.5) return styles.gapWarning
-  if (gapPercent <= 103)   return styles.gapPoor
-  return styles.gapBad
+function ChartTooltip({ active, payload, label }: { active?: boolean, payload?: Array<{ value: number }>, label?: string }) {
+  if (!active || !payload?.length) return null
+  const gap = payload[0].value
+  return (
+    <div style={{ backgroundColor: gapBackground(gap, 0.12), border: '1px solid #2e303a', fontSize: 11, padding: '4px 8px' }}>
+      <div style={{ color: '#9ca3af', marginBottom: 2 }}>{label}</div>
+      <div style={{ color: '#f3f4f6' }}>{gap.toFixed(3)}%</div>
+    </div>
+  )
 }
 
 function groupBySeason(laps: Lap[]): [string, Lap[]][] {
@@ -43,7 +46,7 @@ function SeasonTable({ laps }: { laps: Lap[] }) {
       </thead>
       <tbody>
         {laps.map(lap => (
-          <tr key={lap.id} className={gapClass(lap.gap_percent)}>
+          <tr key={lap.id} style={{ backgroundColor: gapBackground(lap.gap_percent) }}>
             <td>{lap.week ?? '—'}</td>
             <td>{lap.car_class ?? '—'}</td>
             <td>{lap.car}</td>
@@ -86,25 +89,45 @@ function AllTime() {
 
       {/* All-time chart */}
       <h2>Gap to benchmark over time (%)</h2>
-      <ResponsiveContainer width="100%" height={300}>
-        <LineChart data={chartData}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#2e303a" />
-          <XAxis dataKey="label" hide />
-          <YAxis
-            domain={['dataMin - 0.1', 'dataMax + 0.1']}
-            tickFormatter={v => `${(v as number).toFixed(1)}%`}
-            width={55}
-            tick={{ fontSize: 11, fill: '#9ca3af' }}
-          />
-          <Tooltip
-            formatter={(value) => [typeof value === 'number' ? `${value.toFixed(3)}%` : value, 'Gap']}
-            contentStyle={{ backgroundColor: '#1f2028', border: '1px solid #2e303a', fontSize: 11, padding: '4px 8px' }}
-            labelStyle={{ color: '#f3f4f6', marginBottom: 2 }}
-            itemStyle={{ color: '#9ca3af' }}
-          />
-          <Line type="monotone" dataKey="gap" dot={true} stroke="#e74c3c" />
-        </LineChart>
-      </ResponsiveContainer>
+      <div style={{ display: 'flex', height: 300 }}>
+        <div style={{
+          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between',
+          padding: '0 8px', fontSize: 9, letterSpacing: '0.08em',
+          userSelect: 'none', lineHeight: 1.5,
+        }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <span style={{ color: '#f87171', fontWeight: 500 }}>SLOWER</span>
+            {Array.from({ length: 10 }, (_, i) => <span key={i} style={{ color: '#f87171' }}>^</span>)}
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            {Array.from({ length: 10 }, (_, i) => <span key={i} style={{ color: '#4ade80' }}>v</span>)}
+            <span style={{ color: '#4ade80', fontWeight: 500 }}>FASTER</span>
+          </div>
+        </div>
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={chartData}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#2e303a" />
+            <XAxis dataKey="label" hide />
+            <YAxis
+              domain={['dataMin - 0.1', 'dataMax + 0.1']}
+              tickFormatter={v => `${(v as number).toFixed(1)}%`}
+              width={55}
+              tick={{ fontSize: 11, fill: '#9ca3af' }}
+            />
+            <Tooltip content={<ChartTooltip />} />
+            <Line
+              type="monotone"
+              dataKey="gap"
+              stroke="#6b7280"
+              dot={(props: { cx?: number; cy?: number; index: number; payload: { gap: number } }) => {
+                if (props.cx == null || props.cy == null) return <g key={props.index} />
+                return <circle key={props.index} cx={props.cx} cy={props.cy} r={4}
+                  fill={gapBackground(props.payload.gap, 0.85)} stroke="#16171d" strokeWidth={1} />
+              }}
+            />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
 
       {/* Per-season sections */}
       {seasons.map(([season, seasonLaps]) => (

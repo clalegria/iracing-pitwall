@@ -48,10 +48,3 @@
   color: var(--text);
 }
 
-/* Gap performance tiers — applied to the whole <tr> */
-.gapExcellent { background-color: rgba(0, 200, 80, 0.25); }
-.gapGood      { background-color: rgba(0, 200, 80, 0.10); }
-.gapOk        { background-color: rgba(230, 210, 0, 0.20); }
-.gapWarning   { background-color: rgba(255, 140, 0, 0.20); }
-.gapPoor      { background-color: rgba(255, 90, 0, 0.25); }
-.gapBad       { background-color: rgba(220, 50, 50, 0.25); }
