@@ -2,8 +2,8 @@
 // Used by table rows, chart tooltips, and chart dots.
 
 const TIERS: Array<{ threshold: number; r: number; g: number; b: number; alpha: number }> = [
-  { threshold: 101,   r: 0,   g: 200, b: 80,  alpha: 0.25 },
-  { threshold: 101.5, r: 0,   g: 200, b: 80,  alpha: 0.10 },
+  { threshold: 101,   r: 0,   g: 255, b: 0,   alpha: 0.25 },
+  { threshold: 101.5, r: 60,  g: 220, b: 110, alpha: 0.20 },
   { threshold: 102,   r: 230, g: 210, b: 0,   alpha: 0.20 },
   { threshold: 102.5, r: 255, g: 140, b: 0,   alpha: 0.20 },
   { threshold: 103,   r: 255, g: 90,  b: 0,   alpha: 0.25 },
