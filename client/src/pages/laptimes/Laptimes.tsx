@@ -228,7 +228,21 @@ function AveragesBarChart({ groups }: { groups: [string, Lap[]][] }) {
     count: laps.length,
   }))
   return (
-    <div style={{ height: 280 }}>
+    <div style={{ display: 'flex', height: 280 }}>
+      <div style={{
+        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem',
+        padding: '0 8px', fontSize: 9, letterSpacing: '0.08em',
+        userSelect: 'none', lineHeight: 1.5,
+      }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <span style={{ color: '#f87171', fontWeight: 500 }}>SLOWER</span>
+          {Array.from({ length: 8 }, (_, i) => <span key={i} style={{ color: '#f87171' }}>^</span>)}
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          {Array.from({ length: 8 }, (_, i) => <span key={i} style={{ color: '#4ade80' }}>v</span>)}
+          <span style={{ color: '#4ade80', fontWeight: 500 }}>FASTER</span>
+        </div>
+      </div>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 5, right: 10, bottom: 50, left: 10 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#2e303a" vertical={false} />
