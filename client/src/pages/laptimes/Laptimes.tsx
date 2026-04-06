@@ -1,19 +1,20 @@
 import { useState } from 'react'
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+import { LineChart, Line, BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { useLaps } from '../../hooks/useLaps'
 import type { Lap } from '../../hooks/useLaps'
 import { formatLaptime, formatGapMs } from '../../utils/formatLaptime'
 import { gapBackground } from '../../utils/gapStyle'
 import styles from './Laptimes.module.css'
 
-function ChartTooltip({ active, payload }: { active?: boolean, payload?: Array<{ value: number, payload: { label: string } }> }) {
+function ChartTooltip({ active, payload }: { active?: boolean, payload?: Array<{ value: number, payload: { label: string, count?: number } }> }) {
   if (!active || !payload?.length) return null
   const gap = payload[0].value
-  const label = payload[0].payload.label
+  const { label, count } = payload[0].payload
   return (
     <div style={{ backgroundColor: gapBackground(gap, 0.85), border: '1px solid #2e303a', fontSize: 13, padding: '4px 8px' }}>
       <div style={{ color: '#000', marginBottom: 2, fontWeight: 700 }}>{label}</div>
       <div style={{ color: '#323232' }}>{gap.toFixed(3)}%</div>
+      {count != null && <div style={{ color: '#323232' }}>{count} combos</div>}
     </div>
   )
 }
@@ -200,6 +201,192 @@ function SeasonTable({ laps }: { laps: Lap[] }) {
   )
 }
 
+function groupByClass(laps: Lap[]): [string, Lap[]][] {
+  const map: Record<string, Lap[]> = {}
+  for (const lap of laps) {
+    const cls = lap.car_class ?? 'Other'
+    if (!map[cls]) map[cls] = []
+    map[cls].push(lap)
+  }
+  return Object.entries(map)
+    .sort((a, b) => {
+      if (b[1].length !== a[1].length) return b[1].length - a[1].length
+      const avgA = a[1].reduce((s, l) => s + l.gap_percent, 0) / a[1].length
+      const avgB = b[1].reduce((s, l) => s + l.gap_percent, 0) / b[1].length
+      return avgA - avgB
+    })
+    .map(([cls, laps]) => [cls, [...laps].sort((a, b) =>
+      a.season.localeCompare(b.season) || (a.week ?? 0) - (b.week ?? 0)
+    )] as [string, Lap[]])
+}
+
+function ClassAveragesChart({ classes }: { classes: [string, Lap[]][] }) {
+  const data = classes.map(([cls, laps]) => ({
+    label: cls,
+    gap: laps.reduce((sum, l) => sum + l.gap_percent, 0) / laps.length,
+    count: laps.length,
+  }))
+  return (
+    <div style={{ height: 280 }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} margin={{ top: 5, right: 10, bottom: 50, left: 10 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#2e303a" vertical={false} />
+          <XAxis
+            dataKey="label"
+            tick={{ fontSize: 10, fill: '#9ca3af' }}
+            angle={-30}
+            textAnchor="end"
+            interval={0}
+          />
+          <YAxis
+            domain={[100, 'dataMax + 0.1']}
+            tickFormatter={v => `${(v as number).toFixed(1)}%`}
+            width={55}
+            tick={{ fontSize: 11, fill: '#9ca3af' }}
+          />
+          <Tooltip content={<ChartTooltip />} cursor={{ fill: '#2e303a' }} />
+          <Bar dataKey="gap">
+            {data.map((entry, i) => (
+              <Cell key={i} fill={gapBackground(entry.gap, 0.85)} />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  )
+}
+
+function ClassAveragesTable({ classes, allLaps }: { classes: [string, Lap[]][], allLaps: Lap[] }) {
+  const overallAvg = allLaps.reduce((sum, l) => sum + l.gap_percent, 0) / allLaps.length
+  return (
+    <table className={styles.table}>
+      <thead>
+        <tr>
+          <th>Class</th>
+          <th>Avg Gap (%)</th>
+          <th>Car/Track Combos</th>
+        </tr>
+      </thead>
+      <tbody>
+        {classes.map(([cls, laps]) => {
+          const avg = laps.reduce((sum, l) => sum + l.gap_percent, 0) / laps.length
+          return (
+            <tr key={cls} style={{ backgroundColor: gapBackground(avg) }}>
+              <td>{cls}</td>
+              <td>{avg.toFixed(3)}%</td>
+              <td>{laps.length}</td>
+            </tr>
+          )
+        })}
+        <tr style={{ backgroundColor: gapBackground(overallAvg), fontWeight: 600, borderTop: '2px solid #2e303a' }}>
+          <td>Overall</td>
+          <td>{overallAvg.toFixed(3)}%</td>
+          <td>{allLaps.length}</td>
+        </tr>
+      </tbody>
+    </table>
+  )
+}
+
+function ClassChart({ laps }: { laps: Lap[] }) {
+  const data = laps.map((lap, i) => ({
+    index: i,
+    label: `${lap.season} W${lap.week ?? '—'} - ${lap.car} @ ${lap.track}`,
+    xLabel: lap.week != null ? `${lap.season} W${lap.week}` : lap.season,
+    gap: lap.gap_percent,
+  }))
+  const n = data.length
+  return (
+    <div style={{ display: 'flex', height: 180 }}>
+      <div style={{
+        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between',
+        padding: '0 8px', fontSize: 9, letterSpacing: '0.08em',
+        userSelect: 'none', lineHeight: 1.5,
+      }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <span style={{ color: '#f87171', fontWeight: 500 }}>SLOWER</span>
+          {Array.from({ length: 6 }, (_, i) => <span key={i} style={{ color: '#f87171' }}>^</span>)}
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          {Array.from({ length: 6 }, (_, i) => <span key={i} style={{ color: '#4ade80' }}>v</span>)}
+          <span style={{ color: '#4ade80', fontWeight: 500 }}>FASTER</span>
+        </div>
+      </div>
+      <ResponsiveContainer width="100%" height="100%">
+        <LineChart data={data}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#2e303a" />
+          <XAxis
+            dataKey="index"
+            type="number"
+            domain={[0, n - 1]}
+            ticks={data.map((_, i) => i)}
+            tickFormatter={(idx: number) => data[idx]?.xLabel ?? ''}
+            tick={{ fontSize: 9, fill: '#9ca3af' }}
+            angle={-30}
+            textAnchor="end"
+            height={50}
+          />
+          <YAxis
+            domain={[100, 'dataMax + 0.1']}
+            tickFormatter={v => `${(v as number).toFixed(1)}%`}
+            width={55}
+            tick={{ fontSize: 11, fill: '#9ca3af' }}
+          />
+          <Tooltip content={<ChartTooltip />} />
+          <Line
+            type="monotone"
+            dataKey="gap"
+            stroke="#6b7280"
+            dot={(props: { cx?: number; cy?: number; index: number; payload: { gap: number } }) => {
+              if (props.cx == null || props.cy == null) return <g key={props.index} />
+              return <circle key={props.index} cx={props.cx} cy={props.cy} r={4}
+                fill={gapBackground(props.payload.gap, 0.85)} stroke="#16171d" strokeWidth={1} />
+            }}
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  )
+}
+
+function ClassTable({ laps }: { laps: Lap[] }) {
+  const sorted = [...laps].sort((a, b) =>
+    b.season.localeCompare(a.season) || (b.week ?? 0) - (a.week ?? 0)
+  )
+  return (
+    <table className={styles.table}>
+      <thead>
+        <tr>
+          <th>Season</th>
+          <th>Week</th>
+          <th>Car</th>
+          <th>Track</th>
+          <th>Setup</th>
+          <th>My Time</th>
+          <th>Benchmark Time</th>
+          <th>Gap (time)</th>
+          <th>Gap (%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sorted.map(lap => (
+          <tr key={lap.id} style={{ backgroundColor: gapBackground(lap.gap_percent) }}>
+            <td>{lap.season}</td>
+            <td>{lap.week ?? '—'}</td>
+            <td>{lap.car}</td>
+            <td>{lap.track}</td>
+            <td>{lap.setup_type ?? '—'}</td>
+            <td>{formatLaptime(lap.my_laptime_ms)}</td>
+            <td>{formatLaptime(lap.benchmark_laptime_ms)}</td>
+            <td>{formatGapMs(lap.my_laptime_ms, lap.benchmark_laptime_ms)}</td>
+            <td>{lap.gap_percent.toFixed(3)}%</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
 function SeasonAveragesChart({ seasons }: { seasons: [string, Lap[]][] }) {
   // Chart wants chronological order (oldest season first)
   const data = [...seasons]
@@ -320,6 +507,7 @@ function Laptimes() {
     .slice(0, 10)
 
   const seasons = groupBySeason(laps)
+  const classes = groupByClass(laps)
 
   return (
     <div className={styles.page}>
@@ -385,14 +573,11 @@ function Laptimes() {
         <RecentTable laps={last10} />
       </Collapsible>
 
-      <Collapsible title="Season averages">
+      <Collapsible title="Per season">
         <SeasonAveragesChart seasons={seasons} />
-        <div style={{ marginTop: '1rem' }}>
+        <div style={{ marginTop: '1rem', marginBottom: '1.5rem' }}>
           <SeasonAveragesTable seasons={seasons} allLaps={laps} />
         </div>
-      </Collapsible>
-
-      <Collapsible title="Per season">
         {seasons.map(([season, seasonLaps]) => (
           <Collapsible key={season} title={season} defaultOpen={false} nested>
             <p className={styles.note}>
@@ -401,6 +586,24 @@ function Laptimes() {
             <SeasonChart laps={seasonLaps} />
             <div style={{ marginTop: '1rem' }}>
               <SeasonTable laps={seasonLaps} />
+            </div>
+          </Collapsible>
+        ))}
+      </Collapsible>
+
+      <Collapsible title="Per class">
+        <ClassAveragesChart classes={classes} />
+        <div style={{ marginTop: '1rem', marginBottom: '1.5rem' }}>
+          <ClassAveragesTable classes={classes} allLaps={laps} />
+        </div>
+        {classes.map(([cls, classLaps]) => (
+          <Collapsible key={cls} title={cls} defaultOpen={false} nested>
+            <p className={styles.note}>
+              Avg gap: {(classLaps.reduce((sum, l) => sum + l.gap_percent, 0) / classLaps.length).toFixed(3)}%
+            </p>
+            <ClassChart laps={classLaps} />
+            <div style={{ marginTop: '1rem' }}>
+              <ClassTable laps={classLaps} />
             </div>
           </Collapsible>
         ))}
