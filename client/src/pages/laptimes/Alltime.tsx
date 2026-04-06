@@ -98,8 +98,8 @@ function AllTime() {
           />
           <Tooltip
             formatter={(value) => [typeof value === 'number' ? `${value.toFixed(3)}%` : value, 'Gap']}
-            contentStyle={{ backgroundColor: '#1f2028', border: '1px solid #2e303a', fontSize: 12 }}
-            labelStyle={{ color: '#f3f4f6', marginBottom: 4 }}
+            contentStyle={{ backgroundColor: '#1f2028', border: '1px solid #2e303a', fontSize: 11, padding: '4px 8px' }}
+            labelStyle={{ color: '#f3f4f6', marginBottom: 2 }}
             itemStyle={{ color: '#9ca3af' }}
           />
           <Line type="monotone" dataKey="gap" dot={true} stroke="#e74c3c" />
