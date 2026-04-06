@@ -1,27 +1,10 @@
-import { useEffect, useState } from 'react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
-
-interface Lap {
-  id: number
-  season: string
-  week: number
-  my_laptime_ms: number
-  benchmark_laptime_ms: number
-  gap_percent: number
-  setup_type: string
-  car: string
-  car_class: string
-  track: string
-}
+import { useLaps } from '../../hooks/useLaps'
 
 function AllTime() {
-  const [laps, setLaps] = useState<Lap[]>([])
+  const { laps, loading } = useLaps()
 
-  useEffect(() => {
-    fetch('/api/laps')
-      .then(res => res.json())
-      .then(data => setLaps(data))
-  }, [])
+  if (loading) return <p>Loading...</p>
 
   const chartData = laps.map(lap => ({
     label: `${lap.season} W${lap.week} - ${lap.car} @ ${lap.track}`,
