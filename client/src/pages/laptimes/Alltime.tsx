@@ -5,13 +5,14 @@ import { formatLaptime, formatGapMs } from '../../utils/formatLaptime'
 import { gapBackground } from '../../utils/gapStyle'
 import styles from './Alltime.module.css'
 
-function ChartTooltip({ active, payload, label }: { active?: boolean, payload?: Array<{ value: number }>, label?: string }) {
+function ChartTooltip({ active, payload }: { active?: boolean, payload?: Array<{ value: number, payload: { label: string } }> }) {
   if (!active || !payload?.length) return null
   const gap = payload[0].value
+  const label = payload[0].payload.label
   return (
-    <div style={{ backgroundColor: gapBackground(gap, 0.12), border: '1px solid #2e303a', fontSize: 11, padding: '4px 8px' }}>
-      <div style={{ color: '#9ca3af', marginBottom: 2 }}>{label}</div>
-      <div style={{ color: '#f3f4f6' }}>{gap.toFixed(3)}%</div>
+    <div style={{ backgroundColor: gapBackground(gap, 0.85), border: '1px solid #2e303a', fontSize: 11, padding: '4px 8px' }}>
+      <div style={{ color: '#111', marginBottom: 2 }}>{label}</div>
+      <div style={{ color: '#111' }}>{gap.toFixed(3)}%</div>
     </div>
   )
 }
@@ -39,9 +40,9 @@ function SeasonTable({ laps }: { laps: Lap[] }) {
           <th>Track</th>
           <th>Setup</th>
           <th>My Time</th>
-          <th>Benchmark</th>
-          <th>Gap</th>
-          <th>Gap %</th>
+          <th>Benchmark Time</th>
+          <th>Gap (time)</th>
+          <th>Gap (%)</th>
         </tr>
       </thead>
       <tbody>
@@ -68,10 +69,17 @@ function AllTime() {
 
   if (loading) return <p>Loading...</p>
 
-  const chartData = laps.map(lap => ({
+  const chartData = laps.map((lap, i) => ({
+    index: i,
     label: `${lap.season} W${lap.week} - ${lap.car} @ ${lap.track}`,
+    xLabel: lap.week != null ? `${lap.season}W${lap.week}` : lap.season,
     gap: lap.gap_percent
   }))
+
+  const n = chartData.length
+  const tickIndices = n <= 12
+    ? chartData.map((_, i) => i)
+    : Array.from({ length: 12 }, (_, i) => Math.round(i * (n - 1) / 11))
 
   const seasons = groupBySeason(laps)
 
@@ -107,7 +115,17 @@ function AllTime() {
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" stroke="#2e303a" />
-            <XAxis dataKey="label" hide />
+            <XAxis
+              dataKey="index"
+              type="number"
+              domain={[0, n - 1]}
+              ticks={tickIndices}
+              tickFormatter={(idx: number) => chartData[idx]?.xLabel ?? ''}
+              tick={{ fontSize: 10, fill: '#9ca3af' }}
+              angle={-45}
+              textAnchor="end"
+              height={55}
+            />
             <YAxis
               domain={['dataMin - 0.1', 'dataMax + 0.1']}
               tickFormatter={v => `${(v as number).toFixed(1)}%`}
