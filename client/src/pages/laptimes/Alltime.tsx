@@ -20,7 +20,9 @@ function groupBySeason(laps: Lap[]): [string, Lap[]][] {
     map[lap.season].push(lap)
   }
   // Sort seasons newest-first. "2026S2" > "2025S3" lexicographically, which works for this format.
-  return Object.entries(map).sort((a, b) => b[0].localeCompare(a[0]))
+  return Object.entries(map)
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([season, laps]) => [season, [...laps].sort((a, b) => (b.week ?? 0) - (a.week ?? 0))] as [string, Lap[]])
 }
 
 function SeasonTable({ laps }: { laps: Lap[] }) {
@@ -50,7 +52,7 @@ function SeasonTable({ laps }: { laps: Lap[] }) {
             <td>{formatLaptime(lap.my_laptime_ms)}</td>
             <td>{formatLaptime(lap.benchmark_laptime_ms)}</td>
             <td>{formatGapMs(lap.my_laptime_ms, lap.benchmark_laptime_ms)}</td>
-            <td>{lap.gap_percent}%</td>
+            <td>{lap.gap_percent.toFixed(3)}%</td>
           </tr>
         ))}
       </tbody>
@@ -84,12 +86,22 @@ function AllTime() {
 
       {/* All-time chart */}
       <h2>Gap to benchmark over time (%)</h2>
-      <ResponsiveContainer width="100%" height={400}>
+      <ResponsiveContainer width="100%" height={300}>
         <LineChart data={chartData}>
-          <CartesianGrid strokeDasharray="3 3" />
+          <CartesianGrid strokeDasharray="3 3" stroke="#2e303a" />
           <XAxis dataKey="label" hide />
-          <YAxis domain={[100, 106]} tickFormatter={v => `${v}%`} />
-          <Tooltip formatter={(value: number) => `${value}%`} />
+          <YAxis
+            domain={['dataMin - 0.1', 'dataMax + 0.1']}
+            tickFormatter={v => `${(v as number).toFixed(1)}%`}
+            width={55}
+            tick={{ fontSize: 11, fill: '#9ca3af' }}
+          />
+          <Tooltip
+            formatter={(value) => [typeof value === 'number' ? `${value.toFixed(3)}%` : value, 'Gap']}
+            contentStyle={{ backgroundColor: '#1f2028', border: '1px solid #2e303a', fontSize: 12 }}
+            labelStyle={{ color: '#f3f4f6', marginBottom: 4 }}
+            itemStyle={{ color: '#9ca3af' }}
+          />
           <Line type="monotone" dataKey="gap" dot={true} stroke="#e74c3c" />
         </LineChart>
       </ResponsiveContainer>
