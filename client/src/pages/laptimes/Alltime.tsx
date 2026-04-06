@@ -2,6 +2,16 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { useLaps } from '../../hooks/useLaps'
 import type { Lap } from '../../hooks/useLaps'
 import { formatLaptime, formatGapMs } from '../../utils/formatLaptime'
+import styles from './Alltime.module.css'
+
+function gapClass(gapPercent: number): string {
+  if (gapPercent <= 101)   return styles.gapExcellent
+  if (gapPercent <= 101.5) return styles.gapGood
+  if (gapPercent <= 102)   return styles.gapOk
+  if (gapPercent <= 102.5) return styles.gapWarning
+  if (gapPercent <= 103)   return styles.gapPoor
+  return styles.gapBad
+}
 
 function groupBySeason(laps: Lap[]): [string, Lap[]][] {
   const map: Record<string, Lap[]> = {}
@@ -15,30 +25,32 @@ function groupBySeason(laps: Lap[]): [string, Lap[]][] {
 
 function SeasonTable({ laps }: { laps: Lap[] }) {
   return (
-    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+    <table className={styles.table}>
       <thead>
-        <tr style={{ textAlign: 'left', borderBottom: '2px solid #555' }}>
-          <th style={{ padding: '6px 10px' }}>Week</th>
-          <th style={{ padding: '6px 10px' }}>Car</th>
-          <th style={{ padding: '6px 10px' }}>Track</th>
-          <th style={{ padding: '6px 10px' }}>Setup</th>
-          <th style={{ padding: '6px 10px' }}>My Time</th>
-          <th style={{ padding: '6px 10px' }}>Benchmark</th>
-          <th style={{ padding: '6px 10px' }}>Gap</th>
-          <th style={{ padding: '6px 10px' }}>Gap %</th>
+        <tr>
+          <th>Week</th>
+          <th>Class</th>
+          <th>Car</th>
+          <th>Track</th>
+          <th>Setup</th>
+          <th>My Time</th>
+          <th>Benchmark</th>
+          <th>Gap</th>
+          <th>Gap %</th>
         </tr>
       </thead>
       <tbody>
         {laps.map(lap => (
-          <tr key={lap.id} style={{ borderBottom: '1px solid #333' }}>
-            <td style={{ padding: '6px 10px' }}>{lap.week ?? '—'}</td>
-            <td style={{ padding: '6px 10px' }}>{lap.car}</td>
-            <td style={{ padding: '6px 10px' }}>{lap.track}</td>
-            <td style={{ padding: '6px 10px' }}>{lap.setup_type ?? '—'}</td>
-            <td style={{ padding: '6px 10px', fontVariantNumeric: 'tabular-nums' }}>{formatLaptime(lap.my_laptime_ms)}</td>
-            <td style={{ padding: '6px 10px', fontVariantNumeric: 'tabular-nums' }}>{formatLaptime(lap.benchmark_laptime_ms)}</td>
-            <td style={{ padding: '6px 10px', fontVariantNumeric: 'tabular-nums' }}>{formatGapMs(lap.my_laptime_ms, lap.benchmark_laptime_ms)}</td>
-            <td style={{ padding: '6px 10px', fontVariantNumeric: 'tabular-nums' }}>{lap.gap_percent}%</td>
+          <tr key={lap.id} className={gapClass(lap.gap_percent)}>
+            <td>{lap.week ?? '—'}</td>
+            <td>{lap.car_class ?? '—'}</td>
+            <td>{lap.car}</td>
+            <td>{lap.track}</td>
+            <td>{lap.setup_type ?? '—'}</td>
+            <td>{formatLaptime(lap.my_laptime_ms)}</td>
+            <td>{formatLaptime(lap.benchmark_laptime_ms)}</td>
+            <td>{formatGapMs(lap.my_laptime_ms, lap.benchmark_laptime_ms)}</td>
+            <td>{lap.gap_percent}%</td>
           </tr>
         ))}
       </tbody>
@@ -59,16 +71,14 @@ function AllTime() {
   const seasons = groupBySeason(laps)
 
   return (
-    <div style={{ padding: '2rem' }}>
+    <div className={styles.page}>
       <h1>All-time progress</h1>
 
       {/* Jump-to links */}
-      <nav style={{ marginBottom: '1.5rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-        <span style={{ fontWeight: 'bold' }}>Jump to season:</span>
+      <nav className={styles.seasonNav}>
+        <strong>Jump to season:</strong>
         {seasons.map(([season]) => (
-          <a key={season} href={`#season-${season}`} style={{ color: '#e74c3c' }}>
-            {season}
-          </a>
+          <a key={season} href={`#season-${season}`}>{season}</a>
         ))}
       </nav>
 
@@ -86,8 +96,8 @@ function AllTime() {
 
       {/* Per-season sections */}
       {seasons.map(([season, seasonLaps]) => (
-        <section key={season} id={`season-${season}`} style={{ marginTop: '3rem' }}>
-          <h2 style={{ borderBottom: '1px solid #555', paddingBottom: '0.5rem' }}>{season}</h2>
+        <section key={season} id={`season-${season}`} className={styles.section}>
+          <h2 className={styles.sectionHeading}>{season}</h2>
           <SeasonTable laps={seasonLaps} />
         </section>
       ))}

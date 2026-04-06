@@ -1,0 +1,52 @@
+.page {
+  padding: 2rem;
+  text-align: left;
+}
+
+.seasonNav {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.seasonNav a {
+  color: #e74c3c;
+}
+
+.section {
+  margin-top: 3rem;
+}
+
+.sectionHeading {
+  border-bottom: 1px solid #555;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.table th {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 2px solid #555;
+}
+
+.table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid #333;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Gap performance tiers — applied to the whole <tr> */
+.gapExcellent { background-color: rgba(0, 200, 80, 0.25); }
+.gapGood      { background-color: rgba(0, 200, 80, 0.10); }
+.gapOk        { background-color: rgba(230, 210, 0, 0.20); }
+.gapWarning   { background-color: rgba(255, 140, 0, 0.20); }
+.gapPoor      { background-color: rgba(255, 90, 0, 0.25); }
+.gapBad       { background-color: rgba(220, 50, 50, 0.25); }
