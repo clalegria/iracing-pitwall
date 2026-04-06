@@ -57,6 +57,27 @@ app.get('/laps', (req, res) => {
   res.json(laps);
 });
 
+app.get('/cars', (req, res) => {
+  const cars = db.prepare(`
+    SELECT id, name, class FROM cars ORDER BY class, name
+  `).all();
+  res.json(cars);
+});
+
+app.get('/tracks', (req, res) => {
+  const tracks = db.prepare(`
+    SELECT id, name FROM tracks ORDER BY name
+  `).all();
+  res.json(tracks);
+});
+
+app.get('/classes', (req, res) => {
+  const classes = db.prepare(`
+    SELECT DISTINCT class FROM cars WHERE class IS NOT NULL ORDER BY class
+  `).all();
+  res.json(classes.map((row: any) => (row as { class: string }).class));
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
