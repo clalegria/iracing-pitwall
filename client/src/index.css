@@ -108,13 +108,14 @@ code {
 }
 
 .app-nav__links a {
-  color: var(--text);
+  color: var(--text-h);
   text-decoration: none;
   font-size: 13px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
+  opacity: 0.75;
 }
 
 .app-nav__links a:hover {
-  color: var(--text-h);
+  opacity: 1;
 }
