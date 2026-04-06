@@ -25,6 +25,34 @@
   margin-bottom: 1rem;
 }
 
+.sectionHeading:hover {
+  color: var(--text-h);
+}
+
+.subsection {
+  margin-top: 0;
+  border-left: 2px solid var(--border);
+  padding-left: 1rem;
+  margin-bottom: 1rem;
+}
+
+.subHeading {
+  font-size: 1rem;
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.subHeading:hover {
+  color: var(--text-h);
+}
+
+.toggle {
+  font-size: 0.65em;
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;

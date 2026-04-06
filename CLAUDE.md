@@ -52,7 +52,7 @@ iracing-pitwall/
 │   │   │   └── useLaps.ts      # Custom hook for fetching lap data
 │   │   └── pages/
 │   │       └── laptimes/
-│   │           └── AllTime.tsx # All-time gap % progress chart
+│   │           └── Laptimes.tsx # Full laptimes dashboard page
 │   ├── vite.config.ts          # Vite config with /api proxy to :3000
 │   └── package.json
 ├── data/                       # SQLite DB lives here (gitignored)
@@ -152,19 +152,21 @@ GET /laps?car_class=GT3&season=2025S2
 ## Frontend Structure (current and planned)
 
 ### Current routes
-- `/laptimes/all-time` — line chart of gap % to benchmark over all recorded laps
+- `/laptimes` — main lap times page with collapsible sections: gap-over-time chart, 10 most recent, season averages, per-season breakdown
 
 ### Planned navigation structure
 
 ```
 / (root)
 ├── /season-schedule        # Week-by-week grid of series/tracks, ownership status, race times
-├── /laptimes
-│   ├── /all-time           # All-time gap % progress line chart (done)
-│   ├── /per-season         # Filtered by season
-│   ├── /per-class          # Aggregated by car class
-│   ├── /per-car            # Filtered by individual car
-│   └── /per-track          # Filtered by track
+├── /laptimes               # Full lap times dashboard (done — collapsible sections)
+│   │                       #   ├── Gap to benchmark over time (chart)
+│   │                       #   ├── 10 most recent car/track combos
+│   │                       #   ├── Season averages (chart + table)
+│   │                       #   ├── Per season (collapsible, lazy-loaded)
+│   │                       #   ├── Per class (planned)
+│   │                       #   ├── Per car (planned)
+│   │                       #   └── Per track (planned)
 ├── /race-performance       # Race results, finishing positions (future)
 ├── /purchase-history       # Content purchased, spend over time (future, private)
 └── /wishlist               # Tracks/cars to buy with priority ratings (future, private)
@@ -243,7 +245,7 @@ git commit -m "short description of what was added/changed"
 4. Express API with `/laps` (with filtering), `/cars`, `/tracks`, `/classes`
 5. React frontend with Vite, React Router, Recharts
 6. `useLaps` custom hook for shared data fetching
-7. First chart: all-time gap % to benchmark line chart at `/laptimes/all-time`
+7. `/laptimes` page with collapsible sections: gap-over-time chart, 10 most recent combos, season averages (chart + table), per-season breakdown (lazy-loaded)
 
 ---
 

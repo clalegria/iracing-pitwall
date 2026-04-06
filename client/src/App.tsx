@@ -1,14 +1,14 @@
 import { Routes, Route, Link } from 'react-router-dom'
-import LaptimesAllTime from './pages/laptimes/AllTime'
+import Laptimes from './pages/laptimes/Laptimes'
 
 function App() {
   return (
     <div>
       <nav>
-        <Link to="/laptimes/all-time">Laptimes</Link>
+        <Link to="/laptimes">Laptimes</Link>
       </nav>
       <Routes>
-        <Route path="/laptimes/all-time" element={<LaptimesAllTime />} />
+        <Route path="/laptimes" element={<Laptimes />} />
       </Routes>
     </div>
   )

@@ -1,9 +1,10 @@
+import { useState } from 'react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { useLaps } from '../../hooks/useLaps'
 import type { Lap } from '../../hooks/useLaps'
 import { formatLaptime, formatGapMs } from '../../utils/formatLaptime'
 import { gapBackground } from '../../utils/gapStyle'
-import styles from './Alltime.module.css'
+import styles from './Laptimes.module.css'
 
 function ChartTooltip({ active, payload }: { active?: boolean, payload?: Array<{ value: number, payload: { label: string } }> }) {
   if (!active || !payload?.length) return null
@@ -14,6 +15,41 @@ function ChartTooltip({ active, payload }: { active?: boolean, payload?: Array<{
       <div style={{ color: '#111', marginBottom: 2 }}>{label}</div>
       <div style={{ color: '#111' }}>{gap.toFixed(3)}%</div>
     </div>
+  )
+}
+
+// Lazy collapsible: children are not rendered until the section is first opened.
+// Once opened, they stay mounted even when collapsed (avoids chart re-initialisation on re-open).
+function Collapsible({ title, defaultOpen = true, nested = false, children }: {
+  title: React.ReactNode
+  defaultOpen?: boolean
+  nested?: boolean
+  children: React.ReactNode
+}) {
+  const [open, setOpen] = useState(defaultOpen)
+  const [everOpened, setEverOpened] = useState(defaultOpen)
+
+  function toggle() {
+    if (!open) setEverOpened(true)
+    setOpen(o => !o)
+  }
+
+  return (
+    <section className={nested ? styles.subsection : styles.section}>
+      <h2
+        className={nested ? styles.subHeading : styles.sectionHeading}
+        onClick={toggle}
+        style={{ cursor: 'pointer', userSelect: 'none', display: 'flex', alignItems: 'center', gap: 8 }}
+      >
+        <span className={styles.toggle}>{open ? '▼' : '▶'}</span>
+        {title}
+      </h2>
+      {everOpened && (
+        <div style={{ display: open ? undefined : 'none' }}>
+          {children}
+        </div>
+      )}
+    </section>
   )
 }
 
@@ -262,7 +298,7 @@ function SeasonAveragesTable({ seasons, allLaps }: { seasons: [string, Lap[]][],
   )
 }
 
-function AllTime() {
+function Laptimes() {
   const { laps, loading } = useLaps()
 
   if (loading) return <p>Loading...</p>
@@ -287,98 +323,86 @@ function AllTime() {
 
   return (
     <div className={styles.page}>
-      <h1>All-time progress</h1>
+      <h1>Laptimes</h1>
 
-      {/* Jump-to links */}
-      <nav className={styles.seasonNav}>
-        <strong>Jump to season:</strong>
-        {seasons.map(([season]) => (
-          <a key={season} href={`#season-${season}`}>{season}</a>
-        ))}
-      </nav>
-
-      {/* All-time chart */}
-      <h2>Gap to benchmark over time (%)</h2>
-      <div style={{ display: 'flex', height: 300 }}>
-        <div style={{
-          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between',
-          padding: '0 8px', fontSize: 9, letterSpacing: '0.08em',
-          userSelect: 'none', lineHeight: 1.5,
-        }}>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <span style={{ color: '#f87171', fontWeight: 500 }}>SLOWER</span>
-            {Array.from({ length: 10 }, (_, i) => <span key={i} style={{ color: '#f87171' }}>^</span>)}
+      <Collapsible title="Gap to benchmark over time (%)">
+        <div style={{ display: 'flex', height: 300 }}>
+          <div style={{
+            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between',
+            padding: '0 8px', fontSize: 9, letterSpacing: '0.08em',
+            userSelect: 'none', lineHeight: 1.5,
+          }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <span style={{ color: '#f87171', fontWeight: 500 }}>SLOWER</span>
+              {Array.from({ length: 10 }, (_, i) => <span key={i} style={{ color: '#f87171' }}>^</span>)}
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              {Array.from({ length: 10 }, (_, i) => <span key={i} style={{ color: '#4ade80' }}>v</span>)}
+              <span style={{ color: '#4ade80', fontWeight: 500 }}>FASTER</span>
+            </div>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            {Array.from({ length: 10 }, (_, i) => <span key={i} style={{ color: '#4ade80' }}>v</span>)}
-            <span style={{ color: '#4ade80', fontWeight: 500 }}>FASTER</span>
-          </div>
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={chartData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#2e303a" />
+              <XAxis
+                dataKey="index"
+                type="number"
+                domain={[0, n - 1]}
+                ticks={tickIndices}
+                tickFormatter={(idx: number) => chartData[idx]?.xLabel ?? ''}
+                tick={{ fontSize: 10, fill: '#9ca3af' }}
+                angle={-30}
+                textAnchor="end"
+                height={55}
+              />
+              <YAxis
+                domain={[100, 'dataMax + 0.1']}
+                tickFormatter={v => `${(v as number).toFixed(1)}%`}
+                width={55}
+                tick={{ fontSize: 11, fill: '#9ca3af' }}
+              />
+              <Tooltip content={<ChartTooltip />} />
+              <Line
+                type="monotone"
+                dataKey="gap"
+                stroke="#6b7280"
+                dot={(props: { cx?: number; cy?: number; index: number; payload: { gap: number } }) => {
+                  if (props.cx == null || props.cy == null) return <g key={props.index} />
+                  return <circle key={props.index} cx={props.cx} cy={props.cy} r={4}
+                    fill={gapBackground(props.payload.gap, 0.85)} stroke="#16171d" strokeWidth={1} />
+                }}
+              />
+            </LineChart>
+          </ResponsiveContainer>
         </div>
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={chartData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#2e303a" />
-            <XAxis
-              dataKey="index"
-              type="number"
-              domain={[0, n - 1]}
-              ticks={tickIndices}
-              tickFormatter={(idx: number) => chartData[idx]?.xLabel ?? ''}
-              tick={{ fontSize: 10, fill: '#9ca3af' }}
-              angle={-30}
-              textAnchor="end"
-              height={55}
-            />
-            <YAxis
-              domain={[100, 'dataMax + 0.1']}
-              tickFormatter={v => `${(v as number).toFixed(1)}%`}
-              width={55}
-              tick={{ fontSize: 11, fill: '#9ca3af' }}
-            />
-            <Tooltip content={<ChartTooltip />} />
-            <Line
-              type="monotone"
-              dataKey="gap"
-              stroke="#6b7280"
-              dot={(props: { cx?: number; cy?: number; index: number; payload: { gap: number } }) => {
-                if (props.cx == null || props.cy == null) return <g key={props.index} />
-                return <circle key={props.index} cx={props.cx} cy={props.cy} r={4}
-                  fill={gapBackground(props.payload.gap, 0.85)} stroke="#16171d" strokeWidth={1} />
-              }}
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
+      </Collapsible>
 
-      {/* Last 10 combos */}
-      <section className={styles.section}>
-        <h2 className={styles.sectionHeading}>10 most recent car/track combos</h2>
+      <Collapsible title="10 most recent car/track combos">
         <RecentTable laps={last10} />
-      </section>
+      </Collapsible>
 
-      {/* Season averages */}
-      <section className={styles.section}>
-        <h2 className={styles.sectionHeading}>Season averages</h2>
+      <Collapsible title="Season averages">
         <SeasonAveragesChart seasons={seasons} />
         <div style={{ marginTop: '1rem' }}>
           <SeasonAveragesTable seasons={seasons} allLaps={laps} />
         </div>
-      </section>
+      </Collapsible>
 
-      {/* Per-season sections */}
-      {seasons.map(([season, seasonLaps]) => (
-        <section key={season} id={`season-${season}`} className={styles.section}>
-          <h2 className={styles.sectionHeading}>{season}</h2>
-          <p style={{ margin: '0 0 1rem', fontSize: '0.85rem', color: '#9ca3af' }}>
-            Avg gap: {(seasonLaps.reduce((sum, l) => sum + l.gap_percent, 0) / seasonLaps.length).toFixed(3)}%
-          </p>
-          <SeasonChart laps={seasonLaps} />
-          <div style={{ marginTop: '1rem' }}>
-            <SeasonTable laps={seasonLaps} />
-          </div>
-        </section>
-      ))}
+      <Collapsible title="Per season">
+        {seasons.map(([season, seasonLaps]) => (
+          <Collapsible key={season} title={season} defaultOpen={false} nested>
+            <p style={{ margin: '0 0 1rem', fontSize: '0.85rem', color: '#9ca3af' }}>
+              Avg gap: {(seasonLaps.reduce((sum, l) => sum + l.gap_percent, 0) / seasonLaps.length).toFixed(3)}%
+            </p>
+            <SeasonChart laps={seasonLaps} />
+            <div style={{ marginTop: '1rem' }}>
+              <SeasonTable laps={seasonLaps} />
+            </div>
+          </Collapsible>
+        ))}
+      </Collapsible>
     </div>
   )
 }
 
-export default AllTime
+export default Laptimes
