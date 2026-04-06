@@ -102,7 +102,7 @@ function SeasonChart({ laps }: { laps: Lap[] }) {
             ticks={data.map((_, i) => i)}
             tickFormatter={(idx: number) => data[idx]?.xLabel ?? ''}
             tick={{ fontSize: 10, fill: '#9ca3af' }}
-            angle={-45}
+            angle={-30}
             textAnchor="end"
             height={40}
           />
@@ -226,7 +226,7 @@ function AllTime() {
               ticks={tickIndices}
               tickFormatter={(idx: number) => chartData[idx]?.xLabel ?? ''}
               tick={{ fontSize: 10, fill: '#9ca3af' }}
-              angle={-45}
+              angle={-30}
               textAnchor="end"
               height={55}
             />
