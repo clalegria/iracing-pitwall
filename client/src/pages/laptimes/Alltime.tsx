@@ -29,6 +29,43 @@ function groupBySeason(laps: Lap[]): [string, Lap[]][] {
     .map(([season, laps]) => [season, [...laps].sort((a, b) => (b.week ?? 0) - (a.week ?? 0))] as [string, Lap[]])
 }
 
+function RecentTable({ laps }: { laps: Lap[] }) {
+  return (
+    <table className={styles.table}>
+      <thead>
+        <tr>
+          <th>Season</th>
+          <th>Week</th>
+          <th>Class</th>
+          <th>Car</th>
+          <th>Track</th>
+          <th>Setup</th>
+          <th>My Time</th>
+          <th>Benchmark Time</th>
+          <th>Gap (time)</th>
+          <th>Gap (%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {laps.map(lap => (
+          <tr key={lap.id} style={{ backgroundColor: gapBackground(lap.gap_percent) }}>
+            <td>{lap.season}</td>
+            <td>{lap.week ?? '—'}</td>
+            <td>{lap.car_class ?? '—'}</td>
+            <td>{lap.car}</td>
+            <td>{lap.track}</td>
+            <td>{lap.setup_type ?? '—'}</td>
+            <td>{formatLaptime(lap.my_laptime_ms)}</td>
+            <td>{formatLaptime(lap.benchmark_laptime_ms)}</td>
+            <td>{formatGapMs(lap.my_laptime_ms, lap.benchmark_laptime_ms)}</td>
+            <td>{lap.gap_percent.toFixed(3)}%</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
 function SeasonTable({ laps }: { laps: Lap[] }) {
   return (
     <table className={styles.table}>
@@ -80,6 +117,10 @@ function AllTime() {
   const tickIndices = n <= 12
     ? chartData.map((_, i) => i)
     : Array.from({ length: 12 }, (_, i) => Math.round(i * (n - 1) / 11))
+
+  const last10 = [...laps]
+    .sort((a, b) => b.season.localeCompare(a.season) || (b.week ?? 0) - (a.week ?? 0))
+    .slice(0, 10)
 
   const seasons = groupBySeason(laps)
 
@@ -146,6 +187,12 @@ function AllTime() {
           </LineChart>
         </ResponsiveContainer>
       </div>
+
+      {/* Last 10 combos */}
+      <section className={styles.section}>
+        <h2 className={styles.sectionHeading}>10 most recent car/track combos</h2>
+        <RecentTable laps={last10} />
+      </section>
 
       {/* Per-season sections */}
       {seasons.map(([season, seasonLaps]) => (
