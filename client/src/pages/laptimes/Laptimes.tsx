@@ -306,7 +306,7 @@ function Laptimes() {
   const chartData = laps.map((lap, i) => ({
     index: i,
     label: `${lap.season} W${lap.week} - ${lap.car} @ ${lap.track}`,
-    xLabel: lap.week != null ? `${lap.season}W${lap.week}` : lap.season,
+    xLabel: lap.week != null ? `${lap.season} W${lap.week}` : lap.season,
     gap: lap.gap_percent
   }))
 
@@ -323,7 +323,11 @@ function Laptimes() {
 
   return (
     <div className={styles.page}>
-      <h1>Laptimes</h1>
+      <h1>iRacing PITWALL - Laptimes</h1>
+      <p style={{ margin: '0 0 1rem', fontSize: '0.85rem', color: '#9ca3af' }}>
+        This page shows the performance gap between the best laptime in a given car/track combo, compared to the best laptime registered in Garage 61 for the same combo in the same season.
+        Fixed setup laptimes, are compared only to fixed setup benchmarks.
+      </p>
 
       <Collapsible title="Gap to benchmark over time (%)">
         <div style={{ display: 'flex', height: 300 }}>
@@ -401,6 +405,9 @@ function Laptimes() {
           </Collapsible>
         ))}
       </Collapsible>
+      <p style={{ margin: '0 0 1rem', fontSize: '0.85rem', color: '#9ca3af' }}>
+        Developed by Claudio Alegria, 2026. And by Anthropic's Claude Code. Mostly by Claude Code.
+      </p>
     </div>
   )
 }
