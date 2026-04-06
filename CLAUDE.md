@@ -152,7 +152,7 @@ GET /laps?car_class=GT3&season=2025S2
 ## Frontend Structure (current and planned)
 
 ### Current routes
-- `/laptimes` — main lap times page with collapsible sections: gap-over-time chart, 10 most recent, per-season breakdown (with season averages chart + table at the top)
+- `/laptimes` — main lap times page with collapsible sections: gap-over-time chart, 10 most recent, per-season/class/car/track breakdowns (each collapsed by default, with averages chart + table at the top of each)
 
 ### Planned navigation structure
 
@@ -162,12 +162,10 @@ GET /laps?car_class=GT3&season=2025S2
 ├── /laptimes               # Full lap times dashboard (done — collapsible sections)
 │   │                       #   ├── Gap to benchmark over time (chart)
 │   │                       #   ├── 10 most recent car/track combos
-│   │                       #   ├── Per season (collapsible, lazy-loaded)
-│   │                       #   │     ├── Season averages chart + table (at top)
-│   │                       #   │     └── Per-season collapsibles
-│   │                       #   ├── Per class (done — bar charts, one collapsible per class)
-│   │                       #   ├── Per car (planned)
-│   │                       #   └── Per track (planned)
+│   │                       #   ├── Per season (done — collapsed by default)
+│   │                       #   ├── Per class (done — collapsed by default)
+│   │                       #   ├── Per car (done — collapsed by default)
+│   │                       #   └── Per track (done — collapsed by default)
 ├── /race-performance       # Race results, finishing positions (future)
 ├── /purchase-history       # Content purchased, spend over time (future, private)
 └── /wishlist               # Tracks/cars to buy with priority ratings (future, private)
@@ -246,7 +244,7 @@ git commit -m "short description of what was added/changed"
 4. Express API with `/laps` (with filtering), `/cars`, `/tracks`, `/classes`
 5. React frontend with Vite, React Router, Recharts
 6. `useLaps` custom hook for shared data fetching
-7. `/laptimes` page with collapsible sections: gap-over-time chart, 10 most recent combos, per-season breakdown (lazy-loaded, with season averages chart + table at the top)
+7. `/laptimes` page with collapsible sections: gap-over-time chart, 10 most recent combos, per-season/class/car/track breakdowns (all lazy-loaded, collapsed by default, with averages bar chart + table at the top of each; section nav list at the top of the page)
 
 ---
 

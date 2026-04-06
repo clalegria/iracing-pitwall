@@ -21,10 +21,11 @@ function ChartTooltip({ active, payload }: { active?: boolean, payload?: Array<{
 
 // Lazy collapsible: children are not rendered until the section is first opened.
 // Once opened, they stay mounted even when collapsed (avoids chart re-initialisation on re-open).
-function Collapsible({ title, defaultOpen = true, nested = false, children }: {
+function Collapsible({ title, defaultOpen = true, nested = false, id, children }: {
   title: React.ReactNode
   defaultOpen?: boolean
   nested?: boolean
+  id?: string
   children: React.ReactNode
 }) {
   const [open, setOpen] = useState(defaultOpen)
@@ -36,7 +37,7 @@ function Collapsible({ title, defaultOpen = true, nested = false, children }: {
   }
 
   return (
-    <section className={nested ? styles.subsection : styles.section}>
+    <section id={id} className={nested ? styles.subsection : styles.section}>
       <h2
         className={nested ? styles.subHeading : styles.sectionHeading}
         onClick={toggle}
@@ -201,12 +202,12 @@ function SeasonTable({ laps }: { laps: Lap[] }) {
   )
 }
 
-function groupByClass(laps: Lap[]): [string, Lap[]][] {
+function groupByField(laps: Lap[], keyFn: (lap: Lap) => string): [string, Lap[]][] {
   const map: Record<string, Lap[]> = {}
   for (const lap of laps) {
-    const cls = lap.car_class ?? 'Other'
-    if (!map[cls]) map[cls] = []
-    map[cls].push(lap)
+    const key = keyFn(lap)
+    if (!map[key]) map[key] = []
+    map[key].push(lap)
   }
   return Object.entries(map)
     .sort((a, b) => {
@@ -215,14 +216,14 @@ function groupByClass(laps: Lap[]): [string, Lap[]][] {
       const avgB = b[1].reduce((s, l) => s + l.gap_percent, 0) / b[1].length
       return avgA - avgB
     })
-    .map(([cls, laps]) => [cls, [...laps].sort((a, b) =>
+    .map(([key, laps]) => [key, [...laps].sort((a, b) =>
       a.season.localeCompare(b.season) || (a.week ?? 0) - (b.week ?? 0)
     )] as [string, Lap[]])
 }
 
-function ClassAveragesChart({ classes }: { classes: [string, Lap[]][] }) {
-  const data = classes.map(([cls, laps]) => ({
-    label: cls,
+function AveragesBarChart({ groups }: { groups: [string, Lap[]][] }) {
+  const data = groups.map(([label, laps]) => ({
+    label,
     gap: laps.reduce((sum, l) => sum + l.gap_percent, 0) / laps.length,
     count: laps.length,
   }))
@@ -256,23 +257,23 @@ function ClassAveragesChart({ classes }: { classes: [string, Lap[]][] }) {
   )
 }
 
-function ClassAveragesTable({ classes, allLaps }: { classes: [string, Lap[]][], allLaps: Lap[] }) {
+function AveragesTable({ groups, groupLabel, allLaps }: { groups: [string, Lap[]][], groupLabel: string, allLaps: Lap[] }) {
   const overallAvg = allLaps.reduce((sum, l) => sum + l.gap_percent, 0) / allLaps.length
   return (
     <table className={styles.table}>
       <thead>
         <tr>
-          <th>Class</th>
+          <th>{groupLabel}</th>
           <th>Avg Gap (%)</th>
-          <th>Car/Track Combos</th>
+          <th>Combos</th>
         </tr>
       </thead>
       <tbody>
-        {classes.map(([cls, laps]) => {
+        {groups.map(([label, laps]) => {
           const avg = laps.reduce((sum, l) => sum + l.gap_percent, 0) / laps.length
           return (
-            <tr key={cls} style={{ backgroundColor: gapBackground(avg) }}>
-              <td>{cls}</td>
+            <tr key={label} style={{ backgroundColor: gapBackground(avg) }}>
+              <td>{label}</td>
               <td>{avg.toFixed(3)}%</td>
               <td>{laps.length}</td>
             </tr>
@@ -288,7 +289,7 @@ function ClassAveragesTable({ classes, allLaps }: { classes: [string, Lap[]][], 
   )
 }
 
-function ClassChart({ laps }: { laps: Lap[] }) {
+function GroupLineChart({ laps }: { laps: Lap[] }) {
   const data = laps.map((lap, i) => ({
     index: i,
     label: `${lap.season} W${lap.week ?? '—'} - ${lap.car} @ ${lap.track}`,
@@ -375,6 +376,80 @@ function ClassTable({ laps }: { laps: Lap[] }) {
             <td>{lap.week ?? '—'}</td>
             <td>{lap.car}</td>
             <td>{lap.track}</td>
+            <td>{lap.setup_type ?? '—'}</td>
+            <td>{formatLaptime(lap.my_laptime_ms)}</td>
+            <td>{formatLaptime(lap.benchmark_laptime_ms)}</td>
+            <td>{formatGapMs(lap.my_laptime_ms, lap.benchmark_laptime_ms)}</td>
+            <td>{lap.gap_percent.toFixed(3)}%</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+function CarTable({ laps }: { laps: Lap[] }) {
+  const sorted = [...laps].sort((a, b) =>
+    b.season.localeCompare(a.season) || (b.week ?? 0) - (a.week ?? 0)
+  )
+  return (
+    <table className={styles.table}>
+      <thead>
+        <tr>
+          <th>Season</th>
+          <th>Week</th>
+          <th>Track</th>
+          <th>Setup</th>
+          <th>My Time</th>
+          <th>Benchmark Time</th>
+          <th>Gap (time)</th>
+          <th>Gap (%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sorted.map(lap => (
+          <tr key={lap.id} style={{ backgroundColor: gapBackground(lap.gap_percent) }}>
+            <td>{lap.season}</td>
+            <td>{lap.week ?? '—'}</td>
+            <td>{lap.track}</td>
+            <td>{lap.setup_type ?? '—'}</td>
+            <td>{formatLaptime(lap.my_laptime_ms)}</td>
+            <td>{formatLaptime(lap.benchmark_laptime_ms)}</td>
+            <td>{formatGapMs(lap.my_laptime_ms, lap.benchmark_laptime_ms)}</td>
+            <td>{lap.gap_percent.toFixed(3)}%</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+function TrackTable({ laps }: { laps: Lap[] }) {
+  const sorted = [...laps].sort((a, b) =>
+    b.season.localeCompare(a.season) || (b.week ?? 0) - (a.week ?? 0)
+  )
+  return (
+    <table className={styles.table}>
+      <thead>
+        <tr>
+          <th>Season</th>
+          <th>Week</th>
+          <th>Class</th>
+          <th>Car</th>
+          <th>Setup</th>
+          <th>My Time</th>
+          <th>Benchmark Time</th>
+          <th>Gap (time)</th>
+          <th>Gap (%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sorted.map(lap => (
+          <tr key={lap.id} style={{ backgroundColor: gapBackground(lap.gap_percent) }}>
+            <td>{lap.season}</td>
+            <td>{lap.week ?? '—'}</td>
+            <td>{lap.car_class ?? '—'}</td>
+            <td>{lap.car}</td>
             <td>{lap.setup_type ?? '—'}</td>
             <td>{formatLaptime(lap.my_laptime_ms)}</td>
             <td>{formatLaptime(lap.benchmark_laptime_ms)}</td>
@@ -507,7 +582,9 @@ function Laptimes() {
     .slice(0, 10)
 
   const seasons = groupBySeason(laps)
-  const classes = groupByClass(laps)
+  const classes = groupByField(laps, l => l.car_class ?? 'Other')
+  const cars = groupByField(laps, l => l.car)
+  const tracks = groupByField(laps, l => l.track)
 
   return (
     <div className={styles.page}>
@@ -517,7 +594,16 @@ function Laptimes() {
         Fixed setup laptimes, are compared only to fixed setup benchmarks.
       </p>
 
-      <Collapsible title="All-time laptimes">
+      <ul className={styles.sectionNav}>
+        <li><a href="#all-time">All-time laptimes</a></li>
+        <li><a href="#recent">10 most recent car/track combos</a></li>
+        <li><a href="#per-season">Per season</a></li>
+        <li><a href="#per-class">Per class</a></li>
+        <li><a href="#per-car">Per car</a></li>
+        <li><a href="#per-track">Per track</a></li>
+      </ul>
+
+      <Collapsible title="All-time laptimes" id="all-time">
         <div style={{ display: 'flex', height: 300 }}>
           <div style={{
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between',
@@ -569,11 +655,11 @@ function Laptimes() {
         </div>
       </Collapsible>
 
-      <Collapsible title="10 most recent car/track combos">
+      <Collapsible title="10 most recent car/track combos" id="recent">
         <RecentTable laps={last10} />
       </Collapsible>
 
-      <Collapsible title="Per season">
+      <Collapsible title="Per season" id="per-season" defaultOpen={false}>
         <SeasonAveragesChart seasons={seasons} />
         <div style={{ marginTop: '1rem', marginBottom: '1.5rem' }}>
           <SeasonAveragesTable seasons={seasons} allLaps={laps} />
@@ -591,23 +677,60 @@ function Laptimes() {
         ))}
       </Collapsible>
 
-      <Collapsible title="Per class">
-        <ClassAveragesChart classes={classes} />
+      <Collapsible title="Per class" id="per-class" defaultOpen={false}>
+        <AveragesBarChart groups={classes} />
         <div style={{ marginTop: '1rem', marginBottom: '1.5rem' }}>
-          <ClassAveragesTable classes={classes} allLaps={laps} />
+          <AveragesTable groups={classes} groupLabel="Class" allLaps={laps} />
         </div>
         {classes.map(([cls, classLaps]) => (
           <Collapsible key={cls} title={cls} defaultOpen={false} nested>
             <p className={styles.note}>
               Avg gap: {(classLaps.reduce((sum, l) => sum + l.gap_percent, 0) / classLaps.length).toFixed(3)}%
             </p>
-            <ClassChart laps={classLaps} />
+            <GroupLineChart laps={classLaps} />
             <div style={{ marginTop: '1rem' }}>
               <ClassTable laps={classLaps} />
             </div>
           </Collapsible>
         ))}
       </Collapsible>
+
+      <Collapsible title="Per car" id="per-car" defaultOpen={false}>
+        <AveragesBarChart groups={cars} />
+        <div style={{ marginTop: '1rem', marginBottom: '1.5rem' }}>
+          <AveragesTable groups={cars} groupLabel="Car" allLaps={laps} />
+        </div>
+        {cars.map(([car, carLaps]) => (
+          <Collapsible key={car} title={car} defaultOpen={false} nested>
+            <p className={styles.note}>
+              Avg gap: {(carLaps.reduce((sum, l) => sum + l.gap_percent, 0) / carLaps.length).toFixed(3)}%
+            </p>
+            <GroupLineChart laps={carLaps} />
+            <div style={{ marginTop: '1rem' }}>
+              <CarTable laps={carLaps} />
+            </div>
+          </Collapsible>
+        ))}
+      </Collapsible>
+
+      <Collapsible title="Per track" id="per-track" defaultOpen={false}>
+        <AveragesBarChart groups={tracks} />
+        <div style={{ marginTop: '1rem', marginBottom: '1.5rem' }}>
+          <AveragesTable groups={tracks} groupLabel="Track" allLaps={laps} />
+        </div>
+        {tracks.map(([track, trackLaps]) => (
+          <Collapsible key={track} title={track} defaultOpen={false} nested>
+            <p className={styles.note}>
+              Avg gap: {(trackLaps.reduce((sum, l) => sum + l.gap_percent, 0) / trackLaps.length).toFixed(3)}%
+            </p>
+            <GroupLineChart laps={trackLaps} />
+            <div style={{ marginTop: '1rem' }}>
+              <TrackTable laps={trackLaps} />
+            </div>
+          </Collapsible>
+        ))}
+      </Collapsible>
+
       <p className={styles.note}>
         Developed by Claudio Alegria, 2026. And by Anthropic's Claude Code. Mostly by Claude Code.
       </p>
