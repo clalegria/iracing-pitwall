@@ -12,7 +12,8 @@ db.exec(`
 
   CREATE TABLE IF NOT EXISTS tracks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL UNIQUE
+    name TEXT NOT NULL UNIQUE,
+    country TEXT
   );
 
   CREATE TABLE IF NOT EXISTS laps (
@@ -27,5 +28,8 @@ db.exec(`
     UNIQUE(car_id, track_id, season)
   );
 `);
+
+// One-time column additions — safe to re-run, errors are swallowed if already applied
+try { db.exec('ALTER TABLE tracks ADD COLUMN country TEXT') } catch { /* already exists */ }
 
 export default db;

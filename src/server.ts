@@ -68,7 +68,7 @@ app.get('/cars', (req, res) => {
 
 app.get('/tracks', (req, res) => {
   const tracks = db.prepare(`
-    SELECT id, name FROM tracks ORDER BY name
+    SELECT id, name, country FROM tracks ORDER BY name
   `).all();
   res.json(tracks);
 });
@@ -81,14 +81,14 @@ app.get('/classes', (req, res) => {
 });
 
 app.post('/tracks', (req, res) => {
-  const { name } = req.body as { name?: string };
+  const { name, country } = req.body as { name?: string; country?: string };
   if (!name?.trim()) {
     res.status(400).json({ error: 'Name is required' });
     return;
   }
   try {
-    const result = db.prepare('INSERT INTO tracks (name) VALUES (?)').run(name.trim());
-    res.status(201).json({ id: result.lastInsertRowid, name: name.trim() });
+    const result = db.prepare('INSERT INTO tracks (name, country) VALUES (?, ?)').run(name.trim(), country?.trim() || null);
+    res.status(201).json({ id: result.lastInsertRowid, name: name.trim(), country: country?.trim() || null });
   } catch (err) {
     if (err instanceof Error && (err as NodeJS.ErrnoException).code === 'SQLITE_CONSTRAINT_UNIQUE') {
       res.status(409).json({ error: 'A track with that name already exists' });
@@ -100,18 +100,18 @@ app.post('/tracks', (req, res) => {
 
 app.put('/tracks/:id', (req, res) => {
   const id = parseInt(req.params.id);
-  const { name } = req.body as { name?: string };
+  const { name, country } = req.body as { name?: string; country?: string };
   if (!name?.trim()) {
     res.status(400).json({ error: 'Name is required' });
     return;
   }
   try {
-    const result = db.prepare('UPDATE tracks SET name = ? WHERE id = ?').run(name.trim(), id);
+    const result = db.prepare('UPDATE tracks SET name = ?, country = ? WHERE id = ?').run(name.trim(), country?.trim() || null, id);
     if (result.changes === 0) {
       res.status(404).json({ error: 'Track not found' });
       return;
     }
-    res.json({ id, name: name.trim() });
+    res.json({ id, name: name.trim(), country: country?.trim() || null });
   } catch (err) {
     if (err instanceof Error && (err as NodeJS.ErrnoException).code === 'SQLITE_CONSTRAINT_UNIQUE') {
       res.status(409).json({ error: 'A track with that name already exists' });

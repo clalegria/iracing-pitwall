@@ -4,20 +4,66 @@ import styles from './ManageTracks.module.css'
 interface Track {
   id: number
   name: string
+  country: string | null
 }
 
+const COUNTRIES: { code: string; name: string }[] = [
+  { code: 'AU', name: 'Australia' },
+  { code: 'AT', name: 'Austria' },
+  { code: 'BH', name: 'Bahrain' },
+  { code: 'BE', name: 'Belgium' },
+  { code: 'BR', name: 'Brazil' },
+  { code: 'CA', name: 'Canada' },
+  { code: 'CN', name: 'China' },
+  { code: 'CZ', name: 'Czech Republic' },
+  { code: 'FR', name: 'France' },
+  { code: 'DE', name: 'Germany' },
+  { code: 'HU', name: 'Hungary' },
+  { code: 'IN', name: 'India' },
+  { code: 'IT', name: 'Italy' },
+  { code: 'JP', name: 'Japan' },
+  { code: 'MX', name: 'Mexico' },
+  { code: 'MC', name: 'Monaco' },
+  { code: 'NL', name: 'Netherlands' },
+  { code: 'PT', name: 'Portugal' },
+  { code: 'SA', name: 'Saudi Arabia' },
+  { code: 'SG', name: 'Singapore' },
+  { code: 'ZA', name: 'South Africa' },
+  { code: 'ES', name: 'Spain' },
+  { code: 'SE', name: 'Sweden' },
+  { code: 'AE', name: 'UAE' },
+  { code: 'GB', name: 'United Kingdom' },
+  { code: 'US', name: 'United States' },
+]
+
+function countryName(code: string): string {
+  return COUNTRIES.find(c => c.code === code)?.name ?? code
+}
+
+function CountrySelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <select className="form-input" value={value} onChange={e => onChange(e.target.value)}>
+      <option value="">— Country</option>
+      {COUNTRIES.map(c => (
+        <option key={c.code} value={c.code}>{c.name}</option>
+      ))}
+    </select>
+  )
+}
 
 export default function ManageTracks() {
   const [tracks, setTracks] = useState<Track[]>([])
   const [loading, setLoading] = useState(true)
 
   // Add form
-  const [addValue, setAddValue] = useState('')
+  const [addName, setAddName] = useState('')
+  const [addCountry, setAddCountry] = useState('')
   const [addError, setAddError] = useState('')
 
   // Rename — only one row at a time
   const [editId, setEditId] = useState<number | null>(null)
-  const [editValue, setEditValue] = useState('')
+  const [editName, setEditName] = useState('')
+  const [editCountry, setEditCountry] = useState('')
   const [editError, setEditError] = useState('')
 
   // Delete confirm — only one row at a time
@@ -28,7 +74,6 @@ export default function ManageTracks() {
 
   const addInputRef = useRef<HTMLInputElement>(null)
 
-  // Wraps fetch so JSON parse errors and network failures both surface as { ok: false, body: { error } }
   async function apiCall(url: string, options?: RequestInit): Promise<{ ok: boolean; body: Record<string, unknown> }> {
     try {
       const res = await fetch(url, options)
@@ -54,25 +99,26 @@ export default function ManageTracks() {
     setRowErrors(prev => { const next = { ...prev }; delete next[id]; return next })
   }
 
-  function sortedInsert(list: Track[], track: Track): Track[] {
-    return [...list, track].sort((a, b) => a.name.localeCompare(b.name))
+  function sortByName(list: Track[]): Track[] {
+    return [...list].sort((a, b) => a.name.localeCompare(b.name))
   }
 
   async function handleAdd(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const name = addValue.trim()
+    const name = addName.trim()
     if (!name) { setAddError('Name is required'); return }
     setAddError('')
 
     const { ok, body } = await apiCall('/api/tracks', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name }),
+      body: JSON.stringify({ name, country: addCountry || null }),
     })
 
     if (ok) {
-      setTracks(prev => sortedInsert(prev, body as unknown as Track))
-      setAddValue('')
+      setTracks(prev => sortByName([...prev, body as unknown as Track]))
+      setAddName('')
+      setAddCountry('')
       addInputRef.current?.focus()
     } else {
       setAddError(String(body.error ?? 'Unknown error'))
@@ -83,7 +129,8 @@ export default function ManageTracks() {
     setConfirmDeleteId(null)
     clearRowError(track.id)
     setEditId(track.id)
-    setEditValue(track.name)
+    setEditName(track.name)
+    setEditCountry(track.country ?? '')
     setEditError('')
   }
 
@@ -93,20 +140,19 @@ export default function ManageTracks() {
   }
 
   async function handleSave(id: number) {
-    const name = editValue.trim()
+    const name = editName.trim()
     if (!name) { setEditError('Name is required'); return }
     setEditError('')
 
     const { ok, body } = await apiCall(`/api/tracks/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name }),
+      body: JSON.stringify({ name, country: editCountry || null }),
     })
 
     if (ok) {
       setTracks(prev =>
-        [...prev.map(t => t.id === id ? { ...t, name } : t)]
-          .sort((a, b) => a.name.localeCompare(b.name))
+        sortByName(prev.map(t => t.id === id ? { ...t, name, country: editCountry || null } : t))
       )
       setEditId(null)
     } else {
@@ -142,9 +188,10 @@ export default function ManageTracks() {
           className="form-input"
           type="text"
           placeholder="Track name"
-          value={addValue}
-          onChange={e => { setAddValue(e.target.value); setAddError('') }}
+          value={addName}
+          onChange={e => { setAddName(e.target.value); setAddError('') }}
         />
+        <CountrySelect value={addCountry} onChange={setAddCountry} />
         <button type="submit" className="btn btn-primary">+ Add</button>
       </form>
       {addError && <p className={styles.formError}>{addError}</p>}
@@ -157,6 +204,7 @@ export default function ManageTracks() {
         <thead>
           <tr>
             <th>Name</th>
+            <th>Country</th>
             <th></th>
           </tr>
         </thead>
@@ -169,15 +217,18 @@ export default function ManageTracks() {
                     <input
                       className="form-input"
                       type="text"
-                      value={editValue}
+                      value={editName}
                       autoFocus
-                      onChange={e => { setEditValue(e.target.value); setEditError('') }}
+                      onChange={e => { setEditName(e.target.value); setEditError('') }}
                       onKeyDown={e => {
                         if (e.key === 'Enter') handleSave(track.id)
                         if (e.key === 'Escape') cancelEdit()
                       }}
                     />
                     {editError && <span className={styles.rowError}> {editError}</span>}
+                  </td>
+                  <td>
+                    <CountrySelect value={editCountry} onChange={setEditCountry} />
                   </td>
                   <td>
                     <div className={styles.actions}>
@@ -192,7 +243,7 @@ export default function ManageTracks() {
             if (confirmDeleteId === track.id) {
               return (
                 <tr key={track.id}>
-                  <td>
+                  <td colSpan={2}>
                     {track.name}
                     <span className={styles.rowError}> — Delete this track?</span>
                   </td>
@@ -211,6 +262,9 @@ export default function ManageTracks() {
                 <td>
                   {track.name}
                   {rowErrors[track.id] && <span className={styles.rowError}> — {rowErrors[track.id]}</span>}
+                </td>
+                <td className={styles.countryCell}>
+                  {track.country ? countryName(track.country) : '—'}
                 </td>
                 <td>
                   <div className={styles.actions}>

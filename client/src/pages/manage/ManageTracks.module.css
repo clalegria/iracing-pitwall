@@ -5,6 +5,10 @@
   margin-bottom: 0.4rem;
 }
 
+.addForm select.form-input {
+  width: 180px;
+}
+
 .formError {
   margin: 0 0 1rem;
   font-size: 0.8rem;
@@ -50,4 +54,9 @@
 .rowError {
   font-size: 0.8rem;
   color: #f87171;
+}
+
+.countryCell {
+  font-size: 0.85rem;
+  white-space: nowrap;
 }
