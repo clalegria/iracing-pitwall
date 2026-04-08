@@ -1,3 +1,3 @@
 export default function ManageLaps() {
-  return <p>Laps management coming soon.</p>
+  return <p className="note">Laps management coming soon.</p>
 }

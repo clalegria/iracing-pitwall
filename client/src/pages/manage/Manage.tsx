@@ -3,7 +3,7 @@ import styles from './Manage.module.css'
 
 export default function Manage() {
   return (
-    <div className={styles.page}>
+    <div className="page">
       <h1>Manage</h1>
       <nav className={styles.subnav}>
         <NavLink to="laps" className={({ isActive }) => isActive ? styles.active : ''}>Laps</NavLink>

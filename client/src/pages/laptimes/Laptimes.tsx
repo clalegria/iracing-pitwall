@@ -158,11 +158,14 @@ function Laptimes() {
     .map(([season, laps], i) => ({ index: i, label: season, xLabel: season, gap: avgGap(laps) }))
 
   return (
-    <div className={styles.page}>
+    <div className="page">
       <h1>Laptimes</h1>
-      <p className={styles.note}>
+      <p className="note">
         This page shows the performance gap between the best laptime in a given car/track combo, compared to the best laptime registered in Garage 61 for the same combo in the same season.
         Fixed setup laptimes, are compared only to fixed setup benchmarks.
+      </p>
+      <p className="note">
+        Laptimes are entered manually in the Manage section of the app. Integration with iRacing's API is planned for the future.
       </p>
 
       <ul className={styles.sectionNav}>
@@ -192,7 +195,7 @@ function Laptimes() {
           const data = lapLineData(sorted, lap => lap.week != null ? `W${lap.week}` : '—')
           return (
             <Collapsible key={season} title={season} defaultOpen={false} nested>
-              <p className={styles.note}>Avg gap: {avgGap(seasonLaps).toFixed(3)}%</p>
+              <p className="note">Avg gap: {avgGap(seasonLaps).toFixed(3)}%</p>
               <GapLineChart data={data} height={180} xAxisHeight={40} />
               <div style={{ marginTop: '1rem' }}>
                 <LapTable laps={seasonLaps} columns={[...SEASON_COLS]} />
@@ -211,7 +214,7 @@ function Laptimes() {
           const data = lapLineData(classLaps, lap => lap.week != null ? `${lap.season} W${lap.week}` : lap.season)
           return (
             <Collapsible key={cls} title={cls} defaultOpen={false} nested>
-              <p className={styles.note}>Avg gap: {avgGap(classLaps).toFixed(3)}%</p>
+              <p className="note">Avg gap: {avgGap(classLaps).toFixed(3)}%</p>
               <GapLineChart data={data} height={180} xTickFontSize={9} xAxisHeight={50} />
               <div style={{ marginTop: '1rem' }}>
                 <LapTable laps={classLaps} columns={[...CLASS_COLS]} />
@@ -230,7 +233,7 @@ function Laptimes() {
           const data = lapLineData(carLaps, lap => lap.week != null ? `${lap.season} W${lap.week}` : lap.season)
           return (
             <Collapsible key={car} title={car} defaultOpen={false} nested>
-              <p className={styles.note}>Avg gap: {avgGap(carLaps).toFixed(3)}%</p>
+              <p className="note">Avg gap: {avgGap(carLaps).toFixed(3)}%</p>
               <GapLineChart data={data} height={180} xTickFontSize={9} xAxisHeight={50} />
               <div style={{ marginTop: '1rem' }}>
                 <LapTable laps={carLaps} columns={[...CAR_COLS]} />
@@ -249,7 +252,7 @@ function Laptimes() {
           const data = lapLineData(trackLaps, lap => lap.week != null ? `${lap.season} W${lap.week}` : lap.season)
           return (
             <Collapsible key={track} title={track} defaultOpen={false} nested>
-              <p className={styles.note}>Avg gap: {avgGap(trackLaps).toFixed(3)}%</p>
+              <p className="note">Avg gap: {avgGap(trackLaps).toFixed(3)}%</p>
               <GapLineChart data={data} height={180} xTickFontSize={9} xAxisHeight={50} />
               <div style={{ marginTop: '1rem' }}>
                 <LapTable laps={trackLaps} columns={[...TRACK_COLS]} />
@@ -259,7 +262,7 @@ function Laptimes() {
         })}
       </Collapsible>
 
-      <p className={styles.note}>
+      <p className="note">
         Developed by Claudio Alegria, 2026. And by Anthropic's Claude Code. Mostly by Claude Code.
       </p>
     </div>

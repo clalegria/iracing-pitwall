@@ -119,3 +119,16 @@ code {
 .app-nav__links a:hover {
   opacity: 1;
 }
+
+/* ── Shared page utilities ─────────────────────────── */
+
+.page {
+  padding: 2rem;
+  text-align: left;
+}
+
+.note {
+  margin: 0 0 1rem;
+  font-size: 0.85rem;
+  color: var(--text);
+}

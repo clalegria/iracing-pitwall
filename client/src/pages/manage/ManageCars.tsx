@@ -1,3 +1,3 @@
 export default function ManageCars() {
-  return <p>Cars management coming soon.</p>
+  return <p className="note">Cars management coming soon.</p>
 }
