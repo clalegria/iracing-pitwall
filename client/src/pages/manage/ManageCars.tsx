@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import styles from './ManageCars.module.css'
+import { apiCall } from '../../utils/api'
 
 interface Car {
   id: number
@@ -38,16 +39,6 @@ export default function ManageCars() {
   const existingClasses = [...new Set(
     cars.map(c => c.class).filter((c): c is string => c !== null)
   )].sort()
-
-  async function apiCall(url: string, options?: RequestInit): Promise<{ ok: boolean; body: Record<string, unknown> }> {
-    try {
-      const res = await fetch(url, options)
-      const body = await res.json().catch(() => ({ error: `Server error ${res.status} — try restarting the backend` }))
-      return { ok: res.ok, body }
-    } catch {
-      return { ok: false, body: { error: 'Network error — is the backend server running?' } }
-    }
-  }
 
   function loadCars() {
     fetch('/api/cars')
@@ -195,13 +186,13 @@ export default function ManageCars() {
         />
         <button type="submit" className="btn btn-primary">+ Add</button>
       </form>
-      {addError && <p className={styles.formError}>{addError}</p>}
+      {addError && <p className={"formError"}>{addError}</p>}
 
       <p className={`note ${styles.carCount}`}>
         {cars.length} car{cars.length !== 1 ? 's' : ''} — click a name to edit it
       </p>
 
-      <table className={styles.carTable}>
+      <table className={"manageTable"}>
         <thead>
           <tr>
             <th>Name</th>
@@ -216,10 +207,10 @@ export default function ManageCars() {
                 <tr key={car.id}>
                   <td colSpan={2}>
                     {car.name}
-                    <span className={styles.rowError}> — Delete this car?</span>
+                    <span className={"rowError"}> — Delete this car?</span>
                   </td>
                   <td>
-                    <div className={styles.actions}>
+                    <div className={"actions"}>
                       <button className="btn btn-danger" onClick={() => handleDelete(car.id)}>Confirm</button>
                       <button className="btn" onClick={() => setConfirmDeleteId(null)}>Cancel</button>
                     </div>
@@ -233,7 +224,7 @@ export default function ManageCars() {
             return (
               <tr key={car.id}>
                 <td
-                  className={isEditing ? undefined : styles.nameCell}
+                  className={isEditing ? undefined : "nameCell"}
                   onClick={isEditing ? undefined : () => startEdit(car)}
                 >
                   {isEditing
@@ -250,8 +241,8 @@ export default function ManageCars() {
                       />
                     : car.name
                   }
-                  {isEditing && editError && <span className={styles.rowError}> {editError}</span>}
-                  {!isEditing && rowErrors[car.id] && <span className={styles.rowError}> — {rowErrors[car.id]}</span>}
+                  {isEditing && editError && <span className={"rowError"}> {editError}</span>}
+                  {!isEditing && rowErrors[car.id] && <span className={"rowError"}> — {rowErrors[car.id]}</span>}
                 </td>
                 <td>
                   <input
@@ -269,7 +260,7 @@ export default function ManageCars() {
                   />
                 </td>
                 <td>
-                  <div className={styles.actions}>
+                  <div className={"actions"}>
                     <button className="btn btn-danger" onClick={() => startDeleteConfirm(car.id)}>Delete</button>
                   </div>
                 </td>

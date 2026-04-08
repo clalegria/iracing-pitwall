@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import styles from './ManageLaps.module.css'
+import { apiCall } from '../../utils/api'
 import { formatLaptime } from '../../utils/formatLaptime'
 
 interface LapRow {
@@ -86,16 +87,6 @@ export default function ManageLaps() {
   const addCarRef = useRef<HTMLSelectElement>(null)
 
   const existingSeasons = [...new Set(laps.map(l => l.season))].sort().reverse()
-
-  async function apiCall(url: string, options?: RequestInit): Promise<{ ok: boolean; body: Record<string, unknown> }> {
-    try {
-      const res = await fetch(url, options)
-      const body = await res.json().catch(() => ({ error: `Server error ${res.status} — try restarting the backend` }))
-      return { ok: res.ok, body }
-    } catch {
-      return { ok: false, body: { error: 'Network error — is the backend server running?' } }
-    }
-  }
 
   useEffect(() => {
     Promise.all([
@@ -270,14 +261,14 @@ export default function ManageLaps() {
           <button type="submit" className="btn btn-primary">+ Add</button>
         </div>
       </form>
-      {addError && <p className={styles.formError}>{addError}</p>}
+      {addError && <p className={"formError"}>{addError}</p>}
 
       <p className={`note ${styles.lapCount}`}>
         {laps.length} lap{laps.length !== 1 ? 's' : ''}
       </p>
 
       <div className={styles.tableWrapper}>
-        <table className={styles.lapTable}>
+        <table className={"manageTable"}>
           <thead>
             <tr>
               <th>Car</th>
@@ -297,10 +288,10 @@ export default function ManageLaps() {
                   <tr key={lap.id}>
                     <td colSpan={7}>
                       {lap.car} @ {lap.track} — {lap.season}
-                      <span className={styles.rowError}> — Delete this lap?</span>
+                      <span className={"rowError"}> — Delete this lap?</span>
                     </td>
                     <td>
-                      <div className={styles.actions}>
+                      <div className={"actions"}>
                         <button className="btn btn-danger" onClick={() => handleDelete(lap.id)}>Confirm</button>
                         <button className="btn" onClick={() => setConfirmDeleteId(null)}>Cancel</button>
                       </div>
@@ -330,7 +321,7 @@ export default function ManageLaps() {
                     <td className={styles.timeCell}>{formatLaptime(lap.benchmark_laptime_ms)}</td>
                     <td>
                       {rowErrors[lap.id] && <p className={styles.editError}>{rowErrors[lap.id]}</p>}
-                      <div className={styles.actions}>
+                      <div className={"actions"}>
                         <button className="btn" onClick={() => isEditing ? cancelEdit() : startEdit(lap)}>
                           {isEditing ? 'Cancel' : 'Edit'}
                         </button>
@@ -366,7 +357,7 @@ export default function ManageLaps() {
                           <button className="btn btn-primary" onClick={() => handleSave(lap.id)}>Save</button>
                           <button className="btn" onClick={cancelEdit}>Cancel</button>
                         </div>
-                        {editError && <p className={styles.formError}>{editError}</p>}
+                        {editError && <p className={"formError"}>{editError}</p>}
                         </div>
                       </td>
                     </tr>

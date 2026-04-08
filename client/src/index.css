@@ -193,3 +193,59 @@ code {
   font-size: 0.85rem;
   color: var(--text);
 }
+
+/* ── Manage pages — shared utilities ──────────────── */
+
+.formError {
+  margin: 0 0 1rem;
+  font-size: 0.8rem;
+  color: #f87171;
+}
+
+.rowError {
+  font-size: 0.8rem;
+  color: #f87171;
+}
+
+.actions {
+  display: flex;
+  gap: 0.4rem;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+
+.nameCell {
+  cursor: pointer;
+}
+
+.nameCell:hover {
+  color: var(--text-h);
+}
+
+.manageTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.manageTable th {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 2px solid var(--border);
+  color: var(--text-h);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.manageTable td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: middle;
+}
+
+.manageTable tr:hover td {
+  box-shadow: inset 0 0 0 9999px rgba(255, 255, 255, 0.03);
+}

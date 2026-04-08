@@ -1,5 +1,10 @@
 import type { Lap } from '../hooks/useLaps'
 
+// Mean of gap_percent across all laps. Weighted by individual lap count, not by group.
+export function avgGap(laps: Lap[]): number {
+  return laps.reduce((sum, l) => sum + l.gap_percent, 0) / laps.length
+}
+
 export function groupBySeason(laps: Lap[]): [string, Lap[]][] {
   const map: Record<string, Lap[]> = {}
   for (const lap of laps) {
@@ -24,8 +29,8 @@ export function groupByField(laps: Lap[], keyFn: (lap: Lap) => string): [string,
   return Object.entries(map)
     .sort((a, b) => {
       if (b[1].length !== a[1].length) return b[1].length - a[1].length
-      const avgA = a[1].reduce((s, l) => s + l.gap_percent, 0) / a[1].length
-      const avgB = b[1].reduce((s, l) => s + l.gap_percent, 0) / b[1].length
+      const avgA = avgGap(a[1])
+      const avgB = avgGap(b[1])
       return avgA - avgB
     })
     .map(([key, laps]) => [key, [...laps].sort((a, b) =>

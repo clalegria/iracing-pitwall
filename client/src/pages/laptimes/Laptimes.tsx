@@ -9,7 +9,7 @@ import { GapLineChart } from './components/GapLineChart'
 import type { LineDataPoint } from './components/GapLineChart'
 import { LapTable } from './components/LapTable'
 import { groupBySeason, groupByField } from '../../utils/grouping'
-import { avgGap } from '../../utils/calculations'
+import { avgGap } from '../../utils/grouping'
 import { gapBackground } from '../../utils/gapStyle'
 import styles from './Laptimes.module.css'
 

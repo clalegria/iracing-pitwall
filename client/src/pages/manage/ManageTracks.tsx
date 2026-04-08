@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import styles from './ManageTracks.module.css'
+import { apiCall } from '../../utils/api'
 
 interface Track {
   id: number
@@ -69,16 +70,6 @@ export default function ManageTracks() {
   const [rowErrors, setRowErrors] = useState<Record<number, string>>({})
 
   const addInputRef = useRef<HTMLInputElement>(null)
-
-  async function apiCall(url: string, options?: RequestInit): Promise<{ ok: boolean; body: Record<string, unknown> }> {
-    try {
-      const res = await fetch(url, options)
-      const body = await res.json().catch(() => ({ error: `Server error ${res.status} — try restarting the backend` }))
-      return { ok: res.ok, body }
-    } catch {
-      return { ok: false, body: { error: 'Network error — is the backend server running?' } }
-    }
-  }
 
   function loadTracks() {
     fetch('/api/tracks')
@@ -202,13 +193,13 @@ export default function ManageTracks() {
         <CountrySelect value={addCountry} onChange={setAddCountry} />
         <button type="submit" className="btn btn-primary">+ Add</button>
       </form>
-      {addError && <p className={styles.formError}>{addError}</p>}
+      {addError && <p className={"formError"}>{addError}</p>}
 
       <p className={`note ${styles.trackCount}`}>
         {tracks.length} track{tracks.length !== 1 ? 's' : ''} — click a name to edit it
       </p>
 
-      <table className={styles.trackTable}>
+      <table className={"manageTable"}>
         <thead>
           <tr>
             <th>Name</th>
@@ -223,10 +214,10 @@ export default function ManageTracks() {
                 <tr key={track.id}>
                   <td colSpan={2}>
                     {track.name}
-                    <span className={styles.rowError}> — Delete this track?</span>
+                    <span className={"rowError"}> — Delete this track?</span>
                   </td>
                   <td>
-                    <div className={styles.actions}>
+                    <div className={"actions"}>
                       <button className="btn btn-danger" onClick={() => handleDelete(track.id)}>Confirm</button>
                       <button className="btn" onClick={() => setConfirmDeleteId(null)}>Cancel</button>
                     </div>
@@ -240,7 +231,7 @@ export default function ManageTracks() {
             return (
               <tr key={track.id}>
                 <td
-                  className={isEditing ? undefined : styles.nameCell}
+                  className={isEditing ? undefined : "nameCell"}
                   onClick={isEditing ? undefined : () => startEdit(track)}
                 >
                   {isEditing
@@ -257,8 +248,8 @@ export default function ManageTracks() {
                       />
                     : track.name
                   }
-                  {isEditing && editError && <span className={styles.rowError}> {editError}</span>}
-                  {!isEditing && rowErrors[track.id] && <span className={styles.rowError}> — {rowErrors[track.id]}</span>}
+                  {isEditing && editError && <span className={"rowError"}> {editError}</span>}
+                  {!isEditing && rowErrors[track.id] && <span className={"rowError"}> — {rowErrors[track.id]}</span>}
                 </td>
                 <td className={styles.countryCell}>
                   {track.country && <span className={`fi fi-${track.country.toLowerCase()}`} style={{ marginRight: '0.4rem' }} />}
@@ -268,7 +259,7 @@ export default function ManageTracks() {
                   />
                 </td>
                 <td>
-                  <div className={styles.actions}>
+                  <div className={"actions"}>
                     <button className="btn btn-danger" onClick={() => startDeleteConfirm(track.id)}>Delete</button>
                   </div>
                 </td>
