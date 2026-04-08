@@ -16,6 +16,7 @@ function App() {
         </div>
       </nav>
       <Routes>
+        <Route path="/" element={<Navigate to="/laptimes" replace />} />
         <Route path="/laptimes" element={<Laptimes />} />
         <Route path="/manage" element={<Manage />}>
           <Route index element={<Navigate to="laps" replace />} />
