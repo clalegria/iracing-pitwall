@@ -13,7 +13,9 @@ const COLUMN_DEFS: Record<ColumnKey, { header: string; cell: (lap: Lap) => React
   week:                 { header: 'Week',            cell: lap => lap.week ?? '—' },
   car_class:            { header: 'Class',           cell: lap => lap.car_class ?? '—' },
   car:                  { header: 'Car',             cell: lap => lap.car },
-  track:                { header: 'Track',           cell: lap => lap.track },
+  track:                { header: 'Track',           cell: lap => lap.track_country
+    ? <><span className={`fi fi-${lap.track_country.toLowerCase()}`} style={{ marginRight: '0.4rem' }} />{lap.track}</>
+    : lap.track },
   setup_type:           { header: 'Setup',           cell: lap => lap.setup_type ?? '—' },
   my_laptime_ms:        { header: 'My Time',         cell: lap => formatLaptime(lap.my_laptime_ms) },
   benchmark_laptime_ms: { header: 'Benchmark Time',  cell: lap => formatLaptime(lap.benchmark_laptime_ms) },

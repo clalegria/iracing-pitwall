@@ -1,3 +1,4 @@
+import React from 'react'
 import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { useLaps } from '../../hooks/useLaps'
 import type { Lap } from '../../hooks/useLaps'
@@ -65,7 +66,12 @@ function AveragesBarChart({ groups }: { groups: [string, Lap[]][] }) {
   )
 }
 
-function AveragesTable({ groups, groupLabel, allLaps }: { groups: [string, Lap[]][], groupLabel: string, allLaps: Lap[] }) {
+function AveragesTable({ groups, groupLabel, allLaps, renderLabel }: {
+  groups: [string, Lap[]][]
+  groupLabel: string
+  allLaps: Lap[]
+  renderLabel?: (label: string, laps: Lap[]) => React.ReactNode
+}) {
   const overallAvg = avgGap(allLaps)
   return (
     <table className={styles.table}>
@@ -81,7 +87,7 @@ function AveragesTable({ groups, groupLabel, allLaps }: { groups: [string, Lap[]
           const avg = avgGap(laps)
           return (
             <tr key={label} style={{ backgroundColor: gapBackground(avg) }}>
-              <td>{label}</td>
+              <td>{renderLabel ? renderLabel(label, laps) : label}</td>
               <td>{avg.toFixed(3)}%</td>
               <td>{laps.length}</td>
             </tr>
@@ -246,12 +252,26 @@ function Laptimes() {
       <Collapsible title="Per track" id="per-track" defaultOpen={false}>
         <AveragesBarChart groups={tracks} />
         <div style={{ marginTop: '1rem', marginBottom: '1.5rem' }}>
-          <AveragesTable groups={tracks} groupLabel="Track" allLaps={laps} />
+          <AveragesTable
+            groups={tracks}
+            groupLabel="Track"
+            allLaps={laps}
+            renderLabel={(label, laps) => {
+              const country = laps[0]?.track_country
+              return country
+                ? <><span className={`fi fi-${country.toLowerCase()}`} style={{ marginRight: '0.4rem' }} />{label}</>
+                : label
+            }}
+          />
         </div>
         {tracks.map(([track, trackLaps]) => {
           const data = lapLineData(trackLaps, lap => lap.week != null ? `${lap.season} W${lap.week}` : lap.season)
+          const country = trackLaps[0]?.track_country
+          const trackTitle = country
+            ? <><span className={`fi fi-${country.toLowerCase()}`} style={{ marginRight: '0.4rem' }} />{track}</>
+            : track
           return (
-            <Collapsible key={track} title={track} defaultOpen={false} nested>
+            <Collapsible key={track} title={trackTitle} defaultOpen={false} nested>
               <p className="note">Avg gap: {avgGap(trackLaps).toFixed(3)}%</p>
               <GapLineChart data={data} height={180} xTickFontSize={9} xAxisHeight={50} />
               <div style={{ marginTop: '1rem' }}>

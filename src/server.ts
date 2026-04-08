@@ -48,7 +48,8 @@ app.get('/laps', (req, res) => {
       laps.setup_type,
       cars.name AS car,
       cars.class AS car_class,
-      tracks.name AS track
+      tracks.name AS track,
+      tracks.country AS track_country
     FROM laps
     JOIN cars ON laps.car_id = cars.id
     JOIN tracks ON laps.track_id = tracks.id

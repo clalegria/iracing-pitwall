@@ -11,6 +11,7 @@ export interface Lap {
   car: string
   car_class: string
   track: string
+  track_country: string | null
 }
 
 interface Filters {
