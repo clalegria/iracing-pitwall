@@ -80,6 +80,60 @@ app.get('/classes', (req, res) => {
   res.json(classes.map((row: any) => (row as { class: string }).class));
 });
 
+app.post('/tracks', (req, res) => {
+  const { name } = req.body as { name?: string };
+  if (!name?.trim()) {
+    res.status(400).json({ error: 'Name is required' });
+    return;
+  }
+  try {
+    const result = db.prepare('INSERT INTO tracks (name) VALUES (?)').run(name.trim());
+    res.status(201).json({ id: result.lastInsertRowid, name: name.trim() });
+  } catch (err) {
+    if (err instanceof Error && (err as NodeJS.ErrnoException).code === 'SQLITE_CONSTRAINT_UNIQUE') {
+      res.status(409).json({ error: 'A track with that name already exists' });
+      return;
+    }
+    throw err;
+  }
+});
+
+app.put('/tracks/:id', (req, res) => {
+  const id = parseInt(req.params.id);
+  const { name } = req.body as { name?: string };
+  if (!name?.trim()) {
+    res.status(400).json({ error: 'Name is required' });
+    return;
+  }
+  try {
+    const result = db.prepare('UPDATE tracks SET name = ? WHERE id = ?').run(name.trim(), id);
+    if (result.changes === 0) {
+      res.status(404).json({ error: 'Track not found' });
+      return;
+    }
+    res.json({ id, name: name.trim() });
+  } catch (err) {
+    if (err instanceof Error && (err as NodeJS.ErrnoException).code === 'SQLITE_CONSTRAINT_UNIQUE') {
+      res.status(409).json({ error: 'A track with that name already exists' });
+      return;
+    }
+    throw err;
+  }
+});
+
+app.delete('/tracks/:id', (req, res) => {
+  const id = parseInt(req.params.id);
+  const { count } = db.prepare(
+    'SELECT COUNT(*) AS count FROM laps WHERE track_id = ?'
+  ).get(id) as { count: number };
+  if (count > 0) {
+    res.status(409).json({ error: `Cannot delete: used by ${count} lap${count === 1 ? '' : 's'}` });
+    return;
+  }
+  db.prepare('DELETE FROM tracks WHERE id = ?').run(id);
+  res.json({ success: true });
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
