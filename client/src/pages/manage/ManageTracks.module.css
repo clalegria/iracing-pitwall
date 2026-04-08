@@ -56,7 +56,19 @@
   color: #f87171;
 }
 
+.nameCell {
+  cursor: pointer;
+}
+
+.nameCell:hover {
+  color: var(--text-h);
+}
+
 .countryCell {
   font-size: 0.85rem;
   white-space: nowrap;
+}
+
+.countryCell select.form-input {
+  width: 180px;
 }

@@ -36,9 +36,6 @@ const COUNTRIES: { code: string; name: string }[] = [
   { code: 'US', name: 'United States' },
 ]
 
-function countryName(code: string): string {
-  return COUNTRIES.find(c => c.code === code)?.name ?? code
-}
 
 function CountrySelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
@@ -60,16 +57,15 @@ export default function ManageTracks() {
   const [addCountry, setAddCountry] = useState('')
   const [addError, setAddError] = useState('')
 
-  // Rename — only one row at a time
+  // Inline name edit — only one row at a time
   const [editId, setEditId] = useState<number | null>(null)
   const [editName, setEditName] = useState('')
-  const [editCountry, setEditCountry] = useState('')
   const [editError, setEditError] = useState('')
 
   // Delete confirm — only one row at a time
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
 
-  // Per-row errors (e.g. blocked delete attempt)
+  // Per-row errors (e.g. blocked delete attempt, failed country update)
   const [rowErrors, setRowErrors] = useState<Record<number, string>>({})
 
   const addInputRef = useRef<HTMLInputElement>(null)
@@ -130,7 +126,6 @@ export default function ManageTracks() {
     clearRowError(track.id)
     setEditId(track.id)
     setEditName(track.name)
-    setEditCountry(track.country ?? '')
     setEditError('')
   }
 
@@ -144,19 +139,32 @@ export default function ManageTracks() {
     if (!name) { setEditError('Name is required'); return }
     setEditError('')
 
+    const track = tracks.find(t => t.id === id)!
     const { ok, body } = await apiCall(`/api/tracks/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, country: editCountry || null }),
+      body: JSON.stringify({ name, country: track.country }),
     })
 
     if (ok) {
-      setTracks(prev =>
-        sortByName(prev.map(t => t.id === id ? { ...t, name, country: editCountry || null } : t))
-      )
+      setTracks(prev => sortByName(prev.map(t => t.id === id ? { ...t, name } : t)))
       setEditId(null)
     } else {
       setEditError(String(body.error ?? 'Unknown error'))
+    }
+  }
+
+  async function updateCountry(id: number, newCountry: string) {
+    const track = tracks.find(t => t.id === id)!
+    const { ok, body } = await apiCall(`/api/tracks/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: track.name, country: newCountry || null }),
+    })
+    if (ok) {
+      setTracks(prev => prev.map(t => t.id === id ? { ...t, country: newCountry || null } : t))
+    } else {
+      setRowErrors(prev => ({ ...prev, [id]: String(body.error ?? 'Unknown error') }))
     }
   }
 
@@ -197,7 +205,7 @@ export default function ManageTracks() {
       {addError && <p className={styles.formError}>{addError}</p>}
 
       <p className={`note ${styles.trackCount}`}>
-        {tracks.length} track{tracks.length !== 1 ? 's' : ''}
+        {tracks.length} track{tracks.length !== 1 ? 's' : ''} — click a name to edit it
       </p>
 
       <table className={styles.trackTable}>
@@ -210,36 +218,6 @@ export default function ManageTracks() {
         </thead>
         <tbody>
           {tracks.map(track => {
-            if (editId === track.id) {
-              return (
-                <tr key={track.id}>
-                  <td>
-                    <input
-                      className="form-input"
-                      type="text"
-                      value={editName}
-                      autoFocus
-                      onChange={e => { setEditName(e.target.value); setEditError('') }}
-                      onKeyDown={e => {
-                        if (e.key === 'Enter') handleSave(track.id)
-                        if (e.key === 'Escape') cancelEdit()
-                      }}
-                    />
-                    {editError && <span className={styles.rowError}> {editError}</span>}
-                  </td>
-                  <td>
-                    <CountrySelect value={editCountry} onChange={setEditCountry} />
-                  </td>
-                  <td>
-                    <div className={styles.actions}>
-                      <button className="btn btn-primary" onClick={() => handleSave(track.id)}>Save</button>
-                      <button className="btn" onClick={cancelEdit}>Cancel</button>
-                    </div>
-                  </td>
-                </tr>
-              )
-            }
-
             if (confirmDeleteId === track.id) {
               return (
                 <tr key={track.id}>
@@ -257,18 +235,40 @@ export default function ManageTracks() {
               )
             }
 
+            const isEditing = editId === track.id
+
             return (
               <tr key={track.id}>
-                <td>
-                  {track.name}
-                  {rowErrors[track.id] && <span className={styles.rowError}> — {rowErrors[track.id]}</span>}
+                <td
+                  className={isEditing ? undefined : styles.nameCell}
+                  onClick={isEditing ? undefined : () => startEdit(track)}
+                >
+                  {isEditing
+                    ? <input
+                        className="form-input"
+                        value={editName}
+                        autoFocus
+                        onChange={e => { setEditName(e.target.value); setEditError('') }}
+                        onBlur={() => handleSave(track.id)}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter') e.currentTarget.blur()
+                          if (e.key === 'Escape') cancelEdit()
+                        }}
+                      />
+                    : track.name
+                  }
+                  {isEditing && editError && <span className={styles.rowError}> {editError}</span>}
+                  {!isEditing && rowErrors[track.id] && <span className={styles.rowError}> — {rowErrors[track.id]}</span>}
                 </td>
                 <td className={styles.countryCell}>
-                  {track.country ? countryName(track.country) : '—'}
+                  {track.country && <span className={`fi fi-${track.country.toLowerCase()}`} style={{ marginRight: '0.4rem' }} />}
+                  <CountrySelect
+                    value={track.country ?? ''}
+                    onChange={v => updateCountry(track.id, v)}
+                  />
                 </td>
                 <td>
                   <div className={styles.actions}>
-                    <button className="btn" onClick={() => startEdit(track)}>Rename</button>
                     <button className="btn btn-danger" onClick={() => startDeleteConfirm(track.id)}>Delete</button>
                   </div>
                 </td>
