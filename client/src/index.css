@@ -5,9 +5,9 @@
   --bg: #16171d;
   --border: #2e303a;
   --code-bg: #1f2028;
-  --accent: #1e25f2;
-  --accent-bg: rgba(7, 3, 244, 0.219);
-  --accent-border: rgba(61, 44, 255, 0.5);
+  --accent: #c8cdd8;
+  --accent-bg: rgba(200, 205, 216, 0.08);
+  --accent-border: rgba(200, 205, 216, 0.3);
   --shadow:
     rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
 

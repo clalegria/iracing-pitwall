@@ -1,0 +1,36 @@
+.page {
+  padding: 2rem;
+  text-align: left;
+}
+
+.subnav {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 2rem;
+}
+
+.subnav a {
+  display: inline-block;
+  font-size: 0.78rem;
+  color: var(--text-h);
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.subnav a:hover {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+}
+
+.active {
+  background: var(--accent-bg);
+  border-color: var(--accent-border) !important;
+  color: var(--accent) !important;
+}
