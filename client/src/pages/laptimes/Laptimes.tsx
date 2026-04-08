@@ -166,19 +166,19 @@ function Laptimes() {
       </p>
 
       <ul className={styles.sectionNav}>
-        <li><a href="#all-time">All-time laptimes</a></li>
-        <li><a href="#recent">10 most recent car/track combos</a></li>
+        <li><a href="#all-time">All-time</a></li>
+        <li><a href="#recent">Most recent</a></li>
         <li><a href="#per-season">Per season</a></li>
         <li><a href="#per-class">Per class</a></li>
         <li><a href="#per-car">Per car</a></li>
         <li><a href="#per-track">Per track</a></li>
       </ul>
 
-      <Collapsible title="All-time laptimes" id="all-time">
+      <Collapsible title="All-time" id="all-time">
         <GapLineChart data={allTimeData} height={300} maxTicks={12} xAxisHeight={55} arrowCount={10} />
       </Collapsible>
 
-      <Collapsible title="10 most recent car/track combos" id="recent">
+      <Collapsible title="Most recent" id="recent">
         <LapTable laps={last10} columns={[...RECENT_COLS]} />
       </Collapsible>
 
