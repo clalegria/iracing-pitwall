@@ -99,7 +99,7 @@ export default function ManageTracks() {
     return [...list].sort((a, b) => a.name.localeCompare(b.name))
   }
 
-  async function handleAdd(e: React.FormEvent<HTMLFormElement>) {
+  async function handleAdd(e: { preventDefault(): void }) {
     e.preventDefault()
     const name = addName.trim()
     if (!name) { setAddError('Name is required'); return }

@@ -81,6 +81,44 @@ app.get('/classes', (req, res) => {
   res.json(classes.map((row: any) => (row as { class: string }).class));
 });
 
+app.post('/cars', (req, res) => {
+  const { name, class: carClass } = req.body as { name?: string; class?: string }
+  if (!name?.trim()) { res.status(400).json({ error: 'Name is required' }); return }
+  try {
+    const result = db.prepare('INSERT INTO cars (name, class) VALUES (?, ?)').run(name.trim(), carClass?.trim() || null)
+    res.status(201).json({ id: result.lastInsertRowid, name: name.trim(), class: carClass?.trim() || null })
+  } catch (err) {
+    if (err instanceof Error && (err as NodeJS.ErrnoException).code === 'SQLITE_CONSTRAINT_UNIQUE') {
+      res.status(409).json({ error: 'A car with that name already exists' }); return
+    }
+    throw err
+  }
+})
+
+app.put('/cars/:id', (req, res) => {
+  const id = parseInt(req.params.id)
+  const { name, class: carClass } = req.body as { name?: string; class?: string }
+  if (!name?.trim()) { res.status(400).json({ error: 'Name is required' }); return }
+  try {
+    const result = db.prepare('UPDATE cars SET name = ?, class = ? WHERE id = ?').run(name.trim(), carClass?.trim() || null, id)
+    if (result.changes === 0) { res.status(404).json({ error: 'Car not found' }); return }
+    res.json({ id, name: name.trim(), class: carClass?.trim() || null })
+  } catch (err) {
+    if (err instanceof Error && (err as NodeJS.ErrnoException).code === 'SQLITE_CONSTRAINT_UNIQUE') {
+      res.status(409).json({ error: 'A car with that name already exists' }); return
+    }
+    throw err
+  }
+})
+
+app.delete('/cars/:id', (req, res) => {
+  const id = parseInt(req.params.id)
+  const { count } = db.prepare('SELECT COUNT(*) AS count FROM laps WHERE car_id = ?').get(id) as { count: number }
+  if (count > 0) { res.status(409).json({ error: `Cannot delete: used by ${count} lap${count === 1 ? '' : 's'}` }); return }
+  db.prepare('DELETE FROM cars WHERE id = ?').run(id)
+  res.json({ success: true })
+})
+
 app.post('/tracks', (req, res) => {
   const { name, country } = req.body as { name?: string; country?: string };
   if (!name?.trim()) {
