@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import styles from './ManageLaps.module.css'
 import { formatLaptime } from '../../utils/formatLaptime'
 
@@ -104,7 +104,7 @@ export default function ManageLaps() {
       fetch('/api/tracks').then(r => r.json()),
     ]).then(([lapsData, carsData, tracksData]: [LapRow[], CarOption[], TrackOption[]]) => {
       setLaps(sortLaps(lapsData))
-      setCars(carsData)
+      setCars([...carsData].sort((a, b) => a.name.localeCompare(b.name)))
       setTracks(tracksData)
       setLoading(false)
     })
@@ -309,77 +309,69 @@ export default function ManageLaps() {
                 )
               }
 
-              if (editId === lap.id) {
-                return (
-                  <tr key={lap.id} className={styles.editRow}>
+              // Normal row + optional expanded edit panel below
+              const trackObj = tracks.find(t => t.id === lap.track_id)
+              const isEditing = editId === lap.id
+              return (
+                <React.Fragment key={lap.id}>
+                  <tr className={isEditing ? styles.editingRow : undefined}>
                     <td>
-                      <select autoFocus className="form-input" value={editCarId} onChange={e => { setEditCarId(e.target.value); setEditError('') }}>
-                        {cars.map(c => (
-                          <option key={c.id} value={c.id}>
-                            {c.class ? `${c.name} (${c.class})` : c.name}
-                          </option>
-                        ))}
-                      </select>
+                      {lap.car}
+                      {lap.car_class && <span className={styles.subLabel}> ({lap.car_class})</span>}
                     </td>
                     <td>
-                      <select className="form-input" value={editTrackId} onChange={e => { setEditTrackId(e.target.value); setEditError('') }}>
-                        {tracks.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-                      </select>
+                      {trackObj?.country && <span className={`fi fi-${trackObj.country.toLowerCase()}`} style={{ marginRight: '0.4rem' }} />}
+                      {lap.track}
                     </td>
+                    <td>{lap.season}</td>
+                    <td>{lap.week ?? '—'}</td>
+                    <td>{lap.setup_type ?? '—'}</td>
+                    <td className={styles.timeCell}>{formatLaptime(lap.my_laptime_ms)}</td>
+                    <td className={styles.timeCell}>{formatLaptime(lap.benchmark_laptime_ms)}</td>
                     <td>
-                      <input list="lap-seasons" className={`form-input ${styles.seasonInput}`} value={editSeason} onChange={e => { setEditSeason(e.target.value); setEditError('') }} onKeyDown={e => { if (e.key === 'Escape') cancelEdit() }} />
-                    </td>
-                    <td>
-                      <input className={`form-input ${styles.weekInput}`} type="number" min={1} max={13} value={editWeek} onChange={e => setEditWeek(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') cancelEdit() }} />
-                    </td>
-                    <td>
-                      <select className={`form-input ${styles.setupInput}`} value={editSetup} onChange={e => setEditSetup(e.target.value)}>
-                        <option value="Open">Open</option>
-                        <option value="Fixed">Fixed</option>
-                      </select>
-                    </td>
-                    <td>
-                      <input className={`form-input ${styles.timeInput}`} value={editMyTime} onChange={e => { setEditMyTime(e.target.value); setEditError('') }} onKeyDown={e => { if (e.key === 'Escape') cancelEdit() }} />
-                    </td>
-                    <td>
-                      <input className={`form-input ${styles.timeInput}`} value={editBenchTime} onChange={e => { setEditBenchTime(e.target.value); setEditError('') }} onKeyDown={e => { if (e.key === 'Escape') cancelEdit() }} />
-                    </td>
-                    <td>
-                      {editError && <p className={styles.editError}>{editError}</p>}
+                      {rowErrors[lap.id] && <p className={styles.editError}>{rowErrors[lap.id]}</p>}
                       <div className={styles.actions}>
-                        <button className="btn btn-primary" onClick={() => handleSave(lap.id)}>Save</button>
-                        <button className="btn" onClick={cancelEdit}>Cancel</button>
+                        <button className="btn" onClick={() => isEditing ? cancelEdit() : startEdit(lap)}>
+                          {isEditing ? 'Cancel' : 'Edit'}
+                        </button>
+                        {!isEditing && <button className="btn btn-danger" onClick={() => startDeleteConfirm(lap.id)}>Delete</button>}
                       </div>
                     </td>
                   </tr>
-                )
-              }
-
-              // Normal row
-              const trackObj = tracks.find(t => t.id === lap.track_id)
-              return (
-                <tr key={lap.id}>
-                  <td>
-                    {lap.car}
-                    {lap.car_class && <span className={styles.subLabel}> ({lap.car_class})</span>}
-                  </td>
-                  <td>
-                    {trackObj?.country && <span className={`fi fi-${trackObj.country.toLowerCase()}`} style={{ marginRight: '0.4rem' }} />}
-                    {lap.track}
-                  </td>
-                  <td>{lap.season}</td>
-                  <td>{lap.week ?? '—'}</td>
-                  <td>{lap.setup_type ?? '—'}</td>
-                  <td className={styles.timeCell}>{formatLaptime(lap.my_laptime_ms)}</td>
-                  <td className={styles.timeCell}>{formatLaptime(lap.benchmark_laptime_ms)}</td>
-                  <td>
-                    {rowErrors[lap.id] && <p className={styles.editError}>{rowErrors[lap.id]}</p>}
-                    <div className={styles.actions}>
-                      <button className="btn" onClick={() => startEdit(lap)}>Edit</button>
-                      <button className="btn btn-danger" onClick={() => startDeleteConfirm(lap.id)}>Delete</button>
-                    </div>
-                  </td>
-                </tr>
+                  {isEditing && (
+                    <tr key={`${lap.id}-edit`} className={styles.editPanelRow}>
+                      <td colSpan={8}>
+                        <div className={styles.editPanel}>
+                        <div className={styles.addRow}>
+                          <select autoFocus className="form-input" value={editCarId} onChange={e => { setEditCarId(e.target.value); setEditError('') }}>
+                            {cars.map(c => (
+                              <option key={c.id} value={c.id}>
+                                {c.class ? `${c.name} (${c.class})` : c.name}
+                              </option>
+                            ))}
+                          </select>
+                          <select className="form-input" value={editTrackId} onChange={e => { setEditTrackId(e.target.value); setEditError('') }}>
+                            {tracks.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                          </select>
+                          <input list="lap-seasons" className={`form-input ${styles.seasonInput}`} value={editSeason} onChange={e => { setEditSeason(e.target.value); setEditError('') }} onKeyDown={e => { if (e.key === 'Escape') cancelEdit() }} />
+                          <input className={`form-input ${styles.weekInput}`} type="number" min={1} max={13} value={editWeek} onChange={e => setEditWeek(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') cancelEdit() }} />
+                          <select className={`form-input ${styles.setupInput}`} value={editSetup} onChange={e => setEditSetup(e.target.value)}>
+                            <option value="Open">Open</option>
+                            <option value="Fixed">Fixed</option>
+                          </select>
+                        </div>
+                        <div className={styles.addRow}>
+                          <input className={`form-input ${styles.timeInput}`} value={editMyTime} onChange={e => { setEditMyTime(e.target.value); setEditError('') }} onKeyDown={e => { if (e.key === 'Escape') cancelEdit() }} />
+                          <input className={`form-input ${styles.timeInput}`} value={editBenchTime} onChange={e => { setEditBenchTime(e.target.value); setEditError('') }} onKeyDown={e => { if (e.key === 'Escape') cancelEdit() }} />
+                          <button className="btn btn-primary" onClick={() => handleSave(lap.id)}>Save</button>
+                          <button className="btn" onClick={cancelEdit}>Cancel</button>
+                        </div>
+                        {editError && <p className={styles.formError}>{editError}</p>}
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </React.Fragment>
               )
             })}
           </tbody>
