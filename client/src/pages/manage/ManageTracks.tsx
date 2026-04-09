@@ -3,35 +3,7 @@ import styles from './ManageTracks.module.css'
 import { apiCall } from '../../utils/api'
 import { useTracks } from '../../hooks/useTracks'
 import type { Track } from '../../hooks/useTracks'
-
-const COUNTRIES: { code: string; name: string }[] = [
-  { code: 'AU', name: 'Australia' },
-  { code: 'AT', name: 'Austria' },
-  { code: 'BH', name: 'Bahrain' },
-  { code: 'BE', name: 'Belgium' },
-  { code: 'BR', name: 'Brazil' },
-  { code: 'CA', name: 'Canada' },
-  { code: 'CN', name: 'China' },
-  { code: 'CZ', name: 'Czech Republic' },
-  { code: 'FR', name: 'France' },
-  { code: 'DE', name: 'Germany' },
-  { code: 'HU', name: 'Hungary' },
-  { code: 'IN', name: 'India' },
-  { code: 'IT', name: 'Italy' },
-  { code: 'JP', name: 'Japan' },
-  { code: 'MX', name: 'Mexico' },
-  { code: 'MC', name: 'Monaco' },
-  { code: 'NL', name: 'Netherlands' },
-  { code: 'PT', name: 'Portugal' },
-  { code: 'SA', name: 'Saudi Arabia' },
-  { code: 'SG', name: 'Singapore' },
-  { code: 'ZA', name: 'South Africa' },
-  { code: 'ES', name: 'Spain' },
-  { code: 'SE', name: 'Sweden' },
-  { code: 'AE', name: 'UAE' },
-  { code: 'GB', name: 'United Kingdom' },
-  { code: 'US', name: 'United States' },
-]
+import { COUNTRIES } from '../../utils/countries'
 
 
 function CountrySelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
