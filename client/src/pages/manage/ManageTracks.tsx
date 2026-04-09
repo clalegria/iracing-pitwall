@@ -198,6 +198,9 @@ export default function ManageTracks() {
           </tr>
         </thead>
         <tbody>
+          {tracks.length === 0 && (
+            <tr><td colSpan={3} className="note" style={{ textAlign: 'center', padding: '1.5rem' }}>No tracks yet — add one above</td></tr>
+          )}
           {tracks.map(track => {
             if (confirmDeleteId === track.id) {
               return (

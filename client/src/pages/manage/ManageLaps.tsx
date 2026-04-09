@@ -279,6 +279,9 @@ export default function ManageLaps() {
             </tr>
           </thead>
           <tbody>
+            {laps.length === 0 && (
+              <tr><td colSpan={8} className="note" style={{ textAlign: 'center', padding: '1.5rem' }}>No laps yet — add one above</td></tr>
+            )}
             {laps.map(lap => {
               if (confirmDeleteId === lap.id) {
                 return (

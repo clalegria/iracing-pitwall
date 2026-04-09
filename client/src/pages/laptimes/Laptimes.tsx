@@ -140,7 +140,14 @@ function SeasonAveragesTable({ seasons, allLaps }: { seasons: [string, Lap[]][],
 function Laptimes() {
   const { laps, loading } = useLaps()
 
-  if (loading) return <p>Loading...</p>
+  if (loading) return <p className="note" style={{ padding: '2rem' }}>Loading...</p>
+
+  if (laps.length === 0) return (
+    <div className="page">
+      <h1>Laptimes</h1>
+      <p className="note">No laps recorded yet. Add some in the <a href="/manage/laps" style={{ color: 'var(--accent)' }}>Manage</a> section.</p>
+    </div>
+  )
 
   const allTimeData: LineDataPoint[] = laps.map((lap, i) => ({
     index: i,

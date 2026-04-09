@@ -27,8 +27,8 @@
 }
 
 #root {
-  width: 1126px;
-  max-width: 100%;
+  max-width: 1126px;
+  width: 100%;
   margin: 0 auto;
   text-align: center;
   border-inline: 1px solid var(--border);
@@ -132,6 +132,7 @@ code {
   outline: none;
   transition: border-color 0.15s;
   width: 280px;
+  max-width: 100%;
 }
 
 .form-input:focus {
@@ -179,6 +180,11 @@ code {
 .btn-danger:hover {
   background: rgba(239, 68, 68, 0.15);
   border-color: rgba(239, 68, 68, 0.5);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 /* ── Shared page utilities ─────────────────────────── */

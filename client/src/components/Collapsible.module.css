@@ -30,6 +30,24 @@
   color: var(--text-h);
 }
 
+.toggleBtn {
+  /* Reset button so it looks and flows like the h2 text */
+  all: unset;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  width: 100%;
+  color: inherit;
+}
+
+.toggleBtn:focus-visible {
+  outline: 2px solid var(--accent-border);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
 .toggle {
   font-size: 0.65em;
   opacity: 0.6;

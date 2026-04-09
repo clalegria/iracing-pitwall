@@ -9,6 +9,16 @@
   width: 210px;
 }
 
+@media (max-width: 600px) {
+  .addForm {
+    flex-wrap: wrap;
+  }
+
+  .classInput {
+    width: 100%;
+  }
+}
+
 .carCount {
   margin-bottom: 0.75rem;
 }

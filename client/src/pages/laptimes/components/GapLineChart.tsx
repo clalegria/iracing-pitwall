@@ -20,9 +20,13 @@ export function GapLineChart({ data, height = 180, xTickFontSize = 10, xAxisHeig
   maxTicks?: number
   arrowCount?: number
 }) {
+  if (data.length === 0) return <p className="note">No data</p>
+
   const n = data.length
-  const tickIndices = maxTicks && n > maxTicks
-    ? Array.from({ length: maxTicks }, (_, i) => Math.round(i * (n - 1) / (maxTicks - 1)))
+  // Cap ticks to avoid label overlap: use maxTicks if provided, otherwise auto-cap at 10 for dense datasets.
+  const effectiveMax = maxTicks ?? (n > 10 ? 10 : n)
+  const tickIndices = effectiveMax < n
+    ? Array.from({ length: effectiveMax }, (_, i) => Math.round(i * (n - 1) / (effectiveMax - 1)))
     : data.map((_, i) => i)
 
   return (

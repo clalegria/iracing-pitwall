@@ -21,13 +21,15 @@ export function Collapsible({ title, defaultOpen = true, nested = false, id, chi
 
   return (
     <section id={id} className={nested ? styles.subsection : styles.section}>
-      <h2
-        className={nested ? styles.subHeading : styles.sectionHeading}
-        onClick={toggle}
-        style={{ cursor: 'pointer', userSelect: 'none', display: 'flex', alignItems: 'center', gap: 8 }}
-      >
-        <span className={styles.toggle}>{open ? '▼' : '▶'}</span>
-        {title}
+      <h2 className={nested ? styles.subHeading : styles.sectionHeading}>
+        <button
+          className={styles.toggleBtn}
+          onClick={toggle}
+          aria-expanded={open}
+        >
+          <span className={styles.toggle} aria-hidden="true">{open ? '▼' : '▶'}</span>
+          {title}
+        </button>
       </h2>
       {everOpened && (
         <div style={{ display: open ? undefined : 'none' }}>

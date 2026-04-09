@@ -17,3 +17,13 @@
 .countryCell select.form-input {
   width: 180px;
 }
+
+@media (max-width: 600px) {
+  .addForm {
+    flex-wrap: wrap;
+  }
+
+  .countryCell select.form-input {
+    width: 100%;
+  }
+}

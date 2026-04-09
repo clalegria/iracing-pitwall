@@ -192,6 +192,9 @@ export default function ManageCars() {
           </tr>
         </thead>
         <tbody>
+          {cars.length === 0 && (
+            <tr><td colSpan={3} className="note" style={{ textAlign: 'center', padding: '1.5rem' }}>No cars yet — add one above</td></tr>
+          )}
           {cars.map(car => {
             if (confirmDeleteId === car.id) {
               return (

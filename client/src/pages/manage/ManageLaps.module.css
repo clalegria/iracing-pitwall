@@ -17,6 +17,15 @@
 .setupInput  { width: 100px; }
 .timeInput   { width: 170px; }
 
+@media (max-width: 600px) {
+  .seasonInput,
+  .weekInput,
+  .setupInput,
+  .timeInput {
+    width: 100%;
+  }
+}
+
 .lapCount {
   margin-bottom: 0.75rem;
 }
