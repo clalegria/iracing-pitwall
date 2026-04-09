@@ -171,7 +171,7 @@ function Laptimes() {
         Fixed setup laptimes, are compared only to fixed setup benchmarks.
       </p>
       <p className="note">
-        Laptimes are entered manually in the Manage section of the app. Integration with iRacing's API is planned for the future.
+        Laptimes are entered manually in the (private) Manage section of the app. Integration with iRacing's API is planned for the future.
       </p>
 
       <ul className={styles.sectionNav}>

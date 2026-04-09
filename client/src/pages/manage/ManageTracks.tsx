@@ -1,12 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import styles from './ManageTracks.module.css'
 import { apiCall } from '../../utils/api'
-
-interface Track {
-  id: number
-  name: string
-  country: string | null
-}
+import { useTracks } from '../../hooks/useTracks'
+import type { Track } from '../../hooks/useTracks'
 
 const COUNTRIES: { code: string; name: string }[] = [
   { code: 'AU', name: 'Australia' },
@@ -50,8 +46,13 @@ function CountrySelect({ value, onChange }: { value: string; onChange: (v: strin
 }
 
 export default function ManageTracks() {
+  const { tracks: fetchedTracks, loading } = useTracks()
   const [tracks, setTracks] = useState<Track[]>([])
-  const [loading, setLoading] = useState(true)
+
+  // Copy hook data into local state once loaded so CRUD mutations can update it
+  useEffect(() => {
+    if (!loading) setTracks(sortByName(fetchedTracks))
+  }, [loading, fetchedTracks])
 
   // Add form
   const [addName, setAddName] = useState('')
@@ -70,17 +71,6 @@ export default function ManageTracks() {
   const [rowErrors, setRowErrors] = useState<Record<number, string>>({})
 
   const addInputRef = useRef<HTMLInputElement>(null)
-
-  function loadTracks() {
-    fetch('/api/tracks')
-      .then(r => r.json())
-      .then((data: Track[]) => {
-        setTracks(data)
-        setLoading(false)
-      })
-  }
-
-  useEffect(() => { loadTracks() }, [])
 
   function clearRowError(id: number) {
     setRowErrors(prev => { const next = { ...prev }; delete next[id]; return next })

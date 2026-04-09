@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react'
 import styles from './ManageLaps.module.css'
 import { apiCall } from '../../utils/api'
 import { formatLaptime } from '../../utils/formatLaptime'
+import { useCars } from '../../hooks/useCars'
+import { useTracks } from '../../hooks/useTracks'
 
 interface LapRow {
   id: number
@@ -18,9 +20,6 @@ interface LapRow {
   gap_percent: number
   setup_type: string | null
 }
-
-interface CarOption { id: number; name: string; class: string | null }
-interface TrackOption { id: number; name: string; country: string | null }
 
 // Parse "M:SS.mmm" or "MM:SS.mmm" → milliseconds. Returns null if invalid.
 function parseLaptime(str: string): number | null {
@@ -55,10 +54,14 @@ function validateForm(
 }
 
 export default function ManageLaps() {
-  const [laps, setLaps]     = useState<LapRow[]>([])
-  const [cars, setCars]     = useState<CarOption[]>([])
-  const [tracks, setTracks] = useState<TrackOption[]>([])
-  const [loading, setLoading] = useState(true)
+  const [laps, setLaps]   = useState<LapRow[]>([])
+  const [lapsLoading, setLapsLoading] = useState(true)
+
+  // Cars and tracks are read-only here — loaded via hooks, not mutated locally
+  const { cars, loading: carsLoading } = useCars()
+  const { tracks, loading: tracksLoading } = useTracks()
+
+  const loading = lapsLoading || carsLoading || tracksLoading
 
   // Add form
   const [addCarId,    setAddCarId]    = useState('')
@@ -89,16 +92,10 @@ export default function ManageLaps() {
   const existingSeasons = [...new Set(laps.map(l => l.season))].sort().reverse()
 
   useEffect(() => {
-    Promise.all([
-      fetch('/api/laps').then(r => r.json()),
-      fetch('/api/cars').then(r => r.json()),
-      fetch('/api/tracks').then(r => r.json()),
-    ]).then(([lapsData, carsData, tracksData]: [LapRow[], CarOption[], TrackOption[]]) => {
-      setLaps(sortLaps(lapsData))
-      setCars([...carsData].sort((a, b) => a.name.localeCompare(b.name)))
-      setTracks(tracksData)
-      setLoading(false)
-    })
+    fetch('/api/laps')
+      .then(r => r.json())
+      .then((data: LapRow[]) => { setLaps(sortLaps(data)); setLapsLoading(false) })
+      .catch(() => setLapsLoading(false))
   }, [])
 
   function sortLaps(list: LapRow[]): LapRow[] {

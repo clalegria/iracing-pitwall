@@ -1,7 +1,13 @@
 import Database from 'better-sqlite3';
 import path from 'path';
+import dotenv from 'dotenv';
+dotenv.config();
 
-const db = new Database(path.join(__dirname, '../data/pitwall.db'));
+const dbPath = process.env.DB_PATH
+  ? path.resolve(process.env.DB_PATH)
+  : path.join(__dirname, '../data/pitwall.db');
+
+const db = new Database(dbPath);
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS cars (

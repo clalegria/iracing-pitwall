@@ -1,16 +1,17 @@
 import { useState, useEffect, useRef } from 'react'
 import styles from './ManageCars.module.css'
 import { apiCall } from '../../utils/api'
-
-interface Car {
-  id: number
-  name: string
-  class: string | null
-}
+import { useCars } from '../../hooks/useCars'
+import type { Car } from '../../hooks/useCars'
 
 export default function ManageCars() {
+  const { cars: fetchedCars, loading } = useCars()
   const [cars, setCars] = useState<Car[]>([])
-  const [loading, setLoading] = useState(true)
+
+  // Copy hook data into local state once loaded so CRUD mutations can update it
+  useEffect(() => {
+    if (!loading) setCars(sortCars(fetchedCars))
+  }, [loading, fetchedCars])
 
   // Add form
   const [addName, setAddName] = useState('')
@@ -40,16 +41,6 @@ export default function ManageCars() {
     cars.map(c => c.class).filter((c): c is string => c !== null)
   )].sort()
 
-  function loadCars() {
-    fetch('/api/cars')
-      .then(r => r.json())
-      .then((data: Car[]) => {
-        setCars(sortCars(data))
-        setLoading(false)
-      })
-  }
-
-  useEffect(() => { loadCars() }, [])
 
   function clearRowError(id: number) {
     setRowErrors(prev => { const next = { ...prev }; delete next[id]; return next })
