@@ -22,7 +22,8 @@ pnpm install      # after a pull or a dependency change
 pnpm dev          # the editor: API on :3000 (config from .env) and web app on :5173
 pnpm build        # the client: tsc -b, then vite build
 pnpm typecheck    # the server, then the client
-pnpm lint         # ESLint, client only
+pnpm lint         # Biome: lint and format check, all but Markdown
+pnpm format       # Biome: apply formatting and safe fixes
 ```
 A new dependency goes in with `pnpm add` in its package's folder; one that runs an install
 script also needs an `allowBuilds` entry in `pnpm-workspace.yaml`.
