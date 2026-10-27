@@ -16,16 +16,17 @@ portfolio piece, largely AI-generated; these rules keep it coherent.
   fonts and palette. When unsure how something is done there, look.
 
 ## Commands
-npm for now, no root scripts (pnpm arrives with *Tooling* in the roadmap):
+pnpm only (a pnpm workspace: the root is the server, `client/` the web app), from the root:
 ```
-npx ts-node src/server.ts        # the API on http://localhost:3000, config from .env
-cd client && npm run dev         # the web app on http://localhost:5173, /api/* → :3000
-cd client && npm run build       # tsc -b, then vite build
-npx tsc --noEmit                 # typecheck the server (root)
-cd client && npx tsc -b          # typecheck the client
-cd client && npm run lint        # ESLint
+pnpm install      # after a pull or a dependency change
+pnpm dev          # the editor: API on :3000 (config from .env) and web app on :5173
+pnpm build        # the client: tsc -b, then vite build
+pnpm typecheck    # the server, then the client
+pnpm lint         # ESLint, client only
 ```
-**The checks** are both `tsc` runs and lint. No tests yet. Lint fails on errors that were
+A new dependency goes in with `pnpm add` in its package's folder; one that runs an install
+script also needs an `allowBuilds` entry in `pnpm-workspace.yaml`.
+**The checks** are `pnpm typecheck` and `pnpm lint`. No tests yet. Lint fails on errors that were
 already there until *Biome* fixes them; don't fix them inside other work.
 
 ## Invariants

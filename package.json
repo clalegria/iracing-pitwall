@@ -1,15 +1,21 @@
 {
   "name": "iracing-pitwall",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
+  "private": true,
   "license": "ISC",
   "type": "commonjs",
+  "packageManager": "pnpm@11.22.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm run \"/^dev:/\"",
+    "dev:server": "ts-node src/server.ts",
+    "dev:client": "pnpm --filter client dev",
+    "build": "pnpm --filter client build",
+    "typecheck": "tsc --noEmit && pnpm --filter client typecheck",
+    "lint": "pnpm --filter client lint"
+  },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.13",
     "@types/cors": "^2.8.19",

@@ -1,0 +1,5 @@
+packages:
+  - "client"
+# better-sqlite3 compiles or downloads a native binary and needs its install script to run.
+allowBuilds:
+  better-sqlite3: true
