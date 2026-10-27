@@ -26,6 +26,7 @@ export function ChartLegend({
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
         <span style={{ color: "#f87171", fontWeight: 500 }}>SLOWER</span>
         {Array.from({ length: arrowCount }, (_, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a fixed run of carets that never reorders
           <span key={i} style={{ color: "#f87171" }}>
             ^
           </span>
@@ -33,6 +34,7 @@ export function ChartLegend({
       </div>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
         {Array.from({ length: arrowCount }, (_, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a fixed run of carets that never reorders
           <span key={i} style={{ color: "#4ade80" }}>
             v
           </span>

@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import {
   Bar,
   BarChart,
@@ -114,8 +114,8 @@ function AveragesBarChart({ groups }: { groups: [string, Lap[]][] }) {
           />
           <Tooltip content={<ChartTooltip />} cursor={{ fill: "#2e303a" }} />
           <Bar dataKey="gap">
-            {data.map((entry, i) => (
-              <Cell key={i} fill={gapBackground(entry.gap, 0.85)} />
+            {data.map((entry) => (
+              <Cell key={entry.label} fill={gapBackground(entry.gap, 0.85)} />
             ))}
           </Bar>
         </BarChart>

@@ -27,8 +27,8 @@ pnpm format       # Biome: apply formatting and safe fixes
 ```
 A new dependency goes in with `pnpm add` in its package's folder; one that runs an install
 script also needs an `allowBuilds` entry in `pnpm-workspace.yaml`.
-**The checks** are `pnpm typecheck` and `pnpm lint`. No tests yet. Lint fails on errors that were
-already there until *Biome* fixes them; don't fix them inside other work.
+**The checks** are `pnpm typecheck` and `pnpm lint`. No tests yet. Lint fails only on errors;
+a `biome-ignore` carries its reason.
 
 ## Invariants
 - **`data/pitwall.db` is the only copy of the data, and it is gitignored.** Never delete,

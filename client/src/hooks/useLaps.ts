@@ -34,16 +34,17 @@ function buildQuery(filters: Filters): string {
 export function useLaps(filters: Filters = {}) {
   const [laps, setLaps] = useState<Lap[]>([]);
   const [loading, setLoading] = useState(true);
+  const url = buildQuery(filters);
 
   useEffect(() => {
     setLoading(true);
-    fetch(buildQuery(filters))
+    fetch(url)
       .then((res) => res.json())
       .then((data) => {
         setLaps(data);
         setLoading(false);
       });
-  }, [filters.season, filters.car_class, filters.car, filters.track]);
+  }, [url]);
 
   return { laps, loading };
 }

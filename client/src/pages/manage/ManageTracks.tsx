@@ -18,6 +18,10 @@ function CountrySelect({ value, onChange }: { value: string; onChange: (v: strin
   );
 }
 
+function sortByName(list: Track[]): Track[] {
+  return [...list].sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export default function ManageTracks() {
   const { tracks: fetchedTracks, loading } = useTracks();
   const [tracks, setTracks] = useState<Track[]>([]);
@@ -51,10 +55,6 @@ export default function ManageTracks() {
       delete next[id];
       return next;
     });
-  }
-
-  function sortByName(list: Track[]): Track[] {
-    return [...list].sort((a, b) => a.name.localeCompare(b.name));
   }
 
   async function handleAdd(e: { preventDefault(): void }) {
@@ -205,10 +205,18 @@ export default function ManageTracks() {
                   </td>
                   <td>
                     <div className={"actions"}>
-                      <button className="btn btn-danger" onClick={() => handleDelete(track.id)}>
+                      <button
+                        type="button"
+                        className="btn btn-danger"
+                        onClick={() => handleDelete(track.id)}
+                      >
                         Confirm
                       </button>
-                      <button className="btn" onClick={() => setConfirmDeleteId(null)}>
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={() => setConfirmDeleteId(null)}
+                      >
                         Cancel
                       </button>
                     </div>
@@ -221,14 +229,12 @@ export default function ManageTracks() {
 
             return (
               <tr key={track.id}>
-                <td
-                  className={isEditing ? undefined : "nameCell"}
-                  onClick={isEditing ? undefined : () => startEdit(track)}
-                >
+                <td>
                   {isEditing ? (
                     <input
                       className="form-input"
                       value={editName}
+                      // biome-ignore lint/a11y/noAutofocus: the box appears because the user just asked to edit
                       autoFocus
                       onChange={(e) => {
                         setEditName(e.target.value);
@@ -241,7 +247,9 @@ export default function ManageTracks() {
                       }}
                     />
                   ) : (
-                    track.name
+                    <button type="button" className="nameCell" onClick={() => startEdit(track)}>
+                      {track.name}
+                    </button>
                   )}
                   {isEditing && editError && <span className={"rowError"}> {editError}</span>}
                   {!isEditing && rowErrors[track.id] && (
@@ -262,7 +270,11 @@ export default function ManageTracks() {
                 </td>
                 <td>
                   <div className={"actions"}>
-                    <button className="btn btn-danger" onClick={() => startDeleteConfirm(track.id)}>
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      onClick={() => startDeleteConfirm(track.id)}
+                    >
                       Delete
                     </button>
                   </div>

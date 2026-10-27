@@ -17,7 +17,7 @@ The read-only analysis page: gap charts, tables and per-group sections built fro
 - **The Y axis starts at 100**, so a lap faster than its benchmark (gap under 100) is clipped off the charts.
 - **Averages are per lap, never of averages**: `avgGap` over a group's laps, and the Overall row over all laps. A one-lap season must not weigh like a ten-lap one.
 - **`Lap` in `useLaps.ts` types `week` and `car_class` as non-null, but the API returns nulls.** Keep the `?? '—'`, `?? 'Other'` and `!= null` guards at use sites.
-- **`useLaps` re-fetches on the individual filter fields**, not the filter object, so passing a fresh `{}` each render is safe. Don't "fix" the dependency list to `filters`.
+- **`useLaps` re-fetches when its query URL changes**, not the filter object, so passing a fresh `{}` each render is safe. Don't "fix" the dependency list to `filters`.
 - **`GapLineChart` plots a numeric `index` axis**; tick labels are looked up from `data[idx].xLabel`, so `data` must already be in display order. The all-time chart relies on `GET /laps` arriving ordered by season then week ascending; the per-group charts sort themselves. `label` is the tooltip text.
 - **`LapTable` sorts its rows itself** (season, then week, newest first); caller order is ignored. A new column needs its `ColumnKey` and `COLUMN_DEFS` entry; `mobileHide` columns vanish under 600px. Each section in `Laptimes.tsx` passes a column set that omits the column naming its grouping.
 - **`groupBySeason` and `groupByField` order groups differently**: seasons newest first (string compare, which relies on the `YYYYSn` format), other groups by lap count then best average gap.

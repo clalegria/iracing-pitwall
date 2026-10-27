@@ -4,6 +4,10 @@ import { useCars } from "../../hooks/useCars";
 import { apiCall } from "../../utils/api";
 import styles from "./ManageCars.module.css";
 
+function sortCars(list: Car[]): Car[] {
+  return [...list].sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export default function ManageCars() {
   const { cars: fetchedCars, loading } = useCars();
   const [cars, setCars] = useState<Car[]>([]);
@@ -47,10 +51,6 @@ export default function ManageCars() {
       delete next[id];
       return next;
     });
-  }
-
-  function sortCars(list: Car[]): Car[] {
-    return [...list].sort((a, b) => a.name.localeCompare(b.name));
   }
 
   async function handleAdd(e: { preventDefault(): void }) {
@@ -235,10 +235,18 @@ export default function ManageCars() {
                   </td>
                   <td>
                     <div className={"actions"}>
-                      <button className="btn btn-danger" onClick={() => handleDelete(car.id)}>
+                      <button
+                        type="button"
+                        className="btn btn-danger"
+                        onClick={() => handleDelete(car.id)}
+                      >
                         Confirm
                       </button>
-                      <button className="btn" onClick={() => setConfirmDeleteId(null)}>
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={() => setConfirmDeleteId(null)}
+                      >
                         Cancel
                       </button>
                     </div>
@@ -251,14 +259,12 @@ export default function ManageCars() {
 
             return (
               <tr key={car.id}>
-                <td
-                  className={isEditing ? undefined : "nameCell"}
-                  onClick={isEditing ? undefined : () => startEdit(car)}
-                >
+                <td>
                   {isEditing ? (
                     <input
                       className="form-input"
                       value={editName}
+                      // biome-ignore lint/a11y/noAutofocus: the box appears because the user just asked to edit
                       autoFocus
                       onChange={(e) => {
                         setEditName(e.target.value);
@@ -271,7 +277,9 @@ export default function ManageCars() {
                       }}
                     />
                   ) : (
-                    car.name
+                    <button type="button" className="nameCell" onClick={() => startEdit(car)}>
+                      {car.name}
+                    </button>
                   )}
                   {isEditing && editError && <span className={"rowError"}> {editError}</span>}
                   {!isEditing && rowErrors[car.id] && (
@@ -299,7 +307,11 @@ export default function ManageCars() {
                 </td>
                 <td>
                   <div className={"actions"}>
-                    <button className="btn btn-danger" onClick={() => startDeleteConfirm(car.id)}>
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      onClick={() => startDeleteConfirm(car.id)}
+                    >
                       Delete
                     </button>
                   </div>

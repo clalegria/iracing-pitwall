@@ -28,7 +28,7 @@ export function Collapsible({
   return (
     <section id={id} className={nested ? styles.subsection : styles.section}>
       <h2 className={nested ? styles.subHeading : styles.sectionHeading}>
-        <button className={styles.toggleBtn} onClick={toggle} aria-expanded={open}>
+        <button type="button" className={styles.toggleBtn} onClick={toggle} aria-expanded={open}>
           <span className={styles.toggle} aria-hidden="true">
             {open ? "▼" : "▶"}
           </span>

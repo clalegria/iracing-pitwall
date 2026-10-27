@@ -57,6 +57,12 @@ function validateForm(
   return null;
 }
 
+function sortLaps(list: LapRow[]): LapRow[] {
+  return [...list].sort(
+    (a, b) => b.season.localeCompare(a.season) || (b.week ?? 0) - (a.week ?? 0),
+  );
+}
+
 export default function ManageLaps() {
   const [laps, setLaps] = useState<LapRow[]>([]);
   const [lapsLoading, setLapsLoading] = useState(true);
@@ -104,12 +110,6 @@ export default function ManageLaps() {
       })
       .catch(() => setLapsLoading(false));
   }, []);
-
-  function sortLaps(list: LapRow[]): LapRow[] {
-    return [...list].sort(
-      (a, b) => b.season.localeCompare(a.season) || (b.week ?? 0) - (a.week ?? 0),
-    );
-  }
 
   function clearRowError(id: number) {
     setRowErrors((prev) => {
@@ -382,10 +382,18 @@ export default function ManageLaps() {
                     </td>
                     <td>
                       <div className={"actions"}>
-                        <button className="btn btn-danger" onClick={() => handleDelete(lap.id)}>
+                        <button
+                          type="button"
+                          className="btn btn-danger"
+                          onClick={() => handleDelete(lap.id)}
+                        >
                           Confirm
                         </button>
-                        <button className="btn" onClick={() => setConfirmDeleteId(null)}>
+                        <button
+                          type="button"
+                          className="btn"
+                          onClick={() => setConfirmDeleteId(null)}
+                        >
                           Cancel
                         </button>
                       </div>
@@ -422,6 +430,7 @@ export default function ManageLaps() {
                       {rowErrors[lap.id] && <p className={styles.editError}>{rowErrors[lap.id]}</p>}
                       <div className={"actions"}>
                         <button
+                          type="button"
                           className="btn"
                           onClick={() => (isEditing ? cancelEdit() : startEdit(lap))}
                         >
@@ -429,6 +438,7 @@ export default function ManageLaps() {
                         </button>
                         {!isEditing && (
                           <button
+                            type="button"
                             className="btn btn-danger"
                             onClick={() => startDeleteConfirm(lap.id)}
                           >
@@ -444,6 +454,7 @@ export default function ManageLaps() {
                         <div className={styles.editPanel}>
                           <div className={styles.addRow}>
                             <select
+                              // biome-ignore lint/a11y/noAutofocus: the panel appears because the user just asked to edit
                               autoFocus
                               className="form-input"
                               value={editCarId}
@@ -527,10 +538,14 @@ export default function ManageLaps() {
                                 if (e.key === "Escape") cancelEdit();
                               }}
                             />
-                            <button className="btn btn-primary" onClick={() => handleSave(lap.id)}>
+                            <button
+                              type="button"
+                              className="btn btn-primary"
+                              onClick={() => handleSave(lap.id)}
+                            >
                               Save
                             </button>
-                            <button className="btn" onClick={cancelEdit}>
+                            <button type="button" className="btn" onClick={cancelEdit}>
                               Cancel
                             </button>
                           </div>
