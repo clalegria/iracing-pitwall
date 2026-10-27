@@ -1,145 +1,158 @@
-import { useState, useEffect, useRef } from 'react'
-import styles from './ManageTracks.module.css'
-import { apiCall } from '../../utils/api'
-import { useTracks } from '../../hooks/useTracks'
-import type { Track } from '../../hooks/useTracks'
-import { COUNTRIES } from '../../utils/countries'
-
+import { useEffect, useRef, useState } from "react";
+import type { Track } from "../../hooks/useTracks";
+import { useTracks } from "../../hooks/useTracks";
+import { apiCall } from "../../utils/api";
+import { COUNTRIES } from "../../utils/countries";
+import styles from "./ManageTracks.module.css";
 
 function CountrySelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <select className="form-input" value={value} onChange={e => onChange(e.target.value)}>
+    <select className="form-input" value={value} onChange={(e) => onChange(e.target.value)}>
       <option value="">— Country</option>
-      {COUNTRIES.map(c => (
-        <option key={c.code} value={c.code}>{c.name}</option>
+      {COUNTRIES.map((c) => (
+        <option key={c.code} value={c.code}>
+          {c.name}
+        </option>
       ))}
     </select>
-  )
+  );
 }
 
 export default function ManageTracks() {
-  const { tracks: fetchedTracks, loading } = useTracks()
-  const [tracks, setTracks] = useState<Track[]>([])
+  const { tracks: fetchedTracks, loading } = useTracks();
+  const [tracks, setTracks] = useState<Track[]>([]);
 
   // Copy hook data into local state once loaded so CRUD mutations can update it
   useEffect(() => {
-    if (!loading) setTracks(sortByName(fetchedTracks))
-  }, [loading, fetchedTracks])
+    if (!loading) setTracks(sortByName(fetchedTracks));
+  }, [loading, fetchedTracks]);
 
   // Add form
-  const [addName, setAddName] = useState('')
-  const [addCountry, setAddCountry] = useState('')
-  const [addError, setAddError] = useState('')
+  const [addName, setAddName] = useState("");
+  const [addCountry, setAddCountry] = useState("");
+  const [addError, setAddError] = useState("");
 
   // Inline name edit — only one row at a time
-  const [editId, setEditId] = useState<number | null>(null)
-  const [editName, setEditName] = useState('')
-  const [editError, setEditError] = useState('')
+  const [editId, setEditId] = useState<number | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editError, setEditError] = useState("");
 
   // Delete confirm — only one row at a time
-  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
   // Per-row errors (e.g. blocked delete attempt, failed country update)
-  const [rowErrors, setRowErrors] = useState<Record<number, string>>({})
+  const [rowErrors, setRowErrors] = useState<Record<number, string>>({});
 
-  const addInputRef = useRef<HTMLInputElement>(null)
+  const addInputRef = useRef<HTMLInputElement>(null);
 
   function clearRowError(id: number) {
-    setRowErrors(prev => { const next = { ...prev }; delete next[id]; return next })
+    setRowErrors((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
   }
 
   function sortByName(list: Track[]): Track[] {
-    return [...list].sort((a, b) => a.name.localeCompare(b.name))
+    return [...list].sort((a, b) => a.name.localeCompare(b.name));
   }
 
   async function handleAdd(e: { preventDefault(): void }) {
-    e.preventDefault()
-    const name = addName.trim()
-    if (!name) { setAddError('Name is required'); return }
-    setAddError('')
+    e.preventDefault();
+    const name = addName.trim();
+    if (!name) {
+      setAddError("Name is required");
+      return;
+    }
+    setAddError("");
 
-    const { ok, body } = await apiCall('/api/tracks', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+    const { ok, body } = await apiCall("/api/tracks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, country: addCountry || null }),
-    })
+    });
 
     if (ok) {
-      setTracks(prev => sortByName([...prev, body as unknown as Track]))
-      setAddName('')
-      setAddCountry('')
-      addInputRef.current?.focus()
+      setTracks((prev) => sortByName([...prev, body as unknown as Track]));
+      setAddName("");
+      setAddCountry("");
+      addInputRef.current?.focus();
     } else {
-      setAddError(String(body.error ?? 'Unknown error'))
+      setAddError(String(body.error ?? "Unknown error"));
     }
   }
 
   function startEdit(track: Track) {
-    setConfirmDeleteId(null)
-    clearRowError(track.id)
-    setEditId(track.id)
-    setEditName(track.name)
-    setEditError('')
+    setConfirmDeleteId(null);
+    clearRowError(track.id);
+    setEditId(track.id);
+    setEditName(track.name);
+    setEditError("");
   }
 
   function cancelEdit() {
-    setEditId(null)
-    setEditError('')
+    setEditId(null);
+    setEditError("");
   }
 
   async function handleSave(id: number) {
-    const name = editName.trim()
-    if (!name) { setEditError('Name is required'); return }
-    setEditError('')
+    const name = editName.trim();
+    if (!name) {
+      setEditError("Name is required");
+      return;
+    }
+    setEditError("");
 
-    const track = tracks.find(t => t.id === id)!
+    const track = tracks.find((t) => t.id === id)!;
     const { ok, body } = await apiCall(`/api/tracks/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, country: track.country }),
-    })
+    });
 
     if (ok) {
-      setTracks(prev => sortByName(prev.map(t => t.id === id ? { ...t, name } : t)))
-      setEditId(null)
+      setTracks((prev) => sortByName(prev.map((t) => (t.id === id ? { ...t, name } : t))));
+      setEditId(null);
     } else {
-      setEditError(String(body.error ?? 'Unknown error'))
+      setEditError(String(body.error ?? "Unknown error"));
     }
   }
 
   async function updateCountry(id: number, newCountry: string) {
-    const track = tracks.find(t => t.id === id)!
+    const track = tracks.find((t) => t.id === id)!;
     const { ok, body } = await apiCall(`/api/tracks/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: track.name, country: newCountry || null }),
-    })
+    });
     if (ok) {
-      setTracks(prev => prev.map(t => t.id === id ? { ...t, country: newCountry || null } : t))
+      setTracks((prev) =>
+        prev.map((t) => (t.id === id ? { ...t, country: newCountry || null } : t)),
+      );
     } else {
-      setRowErrors(prev => ({ ...prev, [id]: String(body.error ?? 'Unknown error') }))
+      setRowErrors((prev) => ({ ...prev, [id]: String(body.error ?? "Unknown error") }));
     }
   }
 
   function startDeleteConfirm(id: number) {
-    setEditId(null)
-    clearRowError(id)
-    setConfirmDeleteId(id)
+    setEditId(null);
+    clearRowError(id);
+    setConfirmDeleteId(id);
   }
 
   async function handleDelete(id: number) {
-    const { ok, body } = await apiCall(`/api/tracks/${id}`, { method: 'DELETE' })
+    const { ok, body } = await apiCall(`/api/tracks/${id}`, { method: "DELETE" });
 
     if (ok) {
-      setTracks(prev => prev.filter(t => t.id !== id))
-      setConfirmDeleteId(null)
+      setTracks((prev) => prev.filter((t) => t.id !== id));
+      setConfirmDeleteId(null);
     } else {
-      setConfirmDeleteId(null)
-      setRowErrors(prev => ({ ...prev, [id]: String(body.error ?? 'Unknown error') }))
+      setConfirmDeleteId(null);
+      setRowErrors((prev) => ({ ...prev, [id]: String(body.error ?? "Unknown error") }));
     }
   }
 
-  if (loading) return <p className="note">Loading tracks...</p>
+  if (loading) return <p className="note">Loading tracks...</p>;
 
   return (
     <div>
@@ -150,15 +163,20 @@ export default function ManageTracks() {
           type="text"
           placeholder="Track name"
           value={addName}
-          onChange={e => { setAddName(e.target.value); setAddError('') }}
+          onChange={(e) => {
+            setAddName(e.target.value);
+            setAddError("");
+          }}
         />
         <CountrySelect value={addCountry} onChange={setAddCountry} />
-        <button type="submit" className="btn btn-primary">+ Add</button>
+        <button type="submit" className="btn btn-primary">
+          + Add
+        </button>
       </form>
       {addError && <p className={"formError"}>{addError}</p>}
 
       <p className={`note ${styles.trackCount}`}>
-        {tracks.length} track{tracks.length !== 1 ? 's' : ''} — click a name to edit it
+        {tracks.length} track{tracks.length !== 1 ? "s" : ""} — click a name to edit it
       </p>
 
       <table className={"manageTable"}>
@@ -171,9 +189,13 @@ export default function ManageTracks() {
         </thead>
         <tbody>
           {tracks.length === 0 && (
-            <tr><td colSpan={3} className="note" style={{ textAlign: 'center', padding: '1.5rem' }}>No tracks yet — add one above</td></tr>
+            <tr>
+              <td colSpan={3} className="note" style={{ textAlign: "center", padding: "1.5rem" }}>
+                No tracks yet — add one above
+              </td>
+            </tr>
           )}
-          {tracks.map(track => {
+          {tracks.map((track) => {
             if (confirmDeleteId === track.id) {
               return (
                 <tr key={track.id}>
@@ -183,15 +205,19 @@ export default function ManageTracks() {
                   </td>
                   <td>
                     <div className={"actions"}>
-                      <button className="btn btn-danger" onClick={() => handleDelete(track.id)}>Confirm</button>
-                      <button className="btn" onClick={() => setConfirmDeleteId(null)}>Cancel</button>
+                      <button className="btn btn-danger" onClick={() => handleDelete(track.id)}>
+                        Confirm
+                      </button>
+                      <button className="btn" onClick={() => setConfirmDeleteId(null)}>
+                        Cancel
+                      </button>
                     </div>
                   </td>
                 </tr>
-              )
+              );
             }
 
-            const isEditing = editId === track.id
+            const isEditing = editId === track.id;
 
             return (
               <tr key={track.id}>
@@ -199,40 +225,53 @@ export default function ManageTracks() {
                   className={isEditing ? undefined : "nameCell"}
                   onClick={isEditing ? undefined : () => startEdit(track)}
                 >
-                  {isEditing
-                    ? <input
-                        className="form-input"
-                        value={editName}
-                        autoFocus
-                        onChange={e => { setEditName(e.target.value); setEditError('') }}
-                        onBlur={() => handleSave(track.id)}
-                        onKeyDown={e => {
-                          if (e.key === 'Enter') e.currentTarget.blur()
-                          if (e.key === 'Escape') cancelEdit()
-                        }}
-                      />
-                    : track.name
-                  }
+                  {isEditing ? (
+                    <input
+                      className="form-input"
+                      value={editName}
+                      autoFocus
+                      onChange={(e) => {
+                        setEditName(e.target.value);
+                        setEditError("");
+                      }}
+                      onBlur={() => handleSave(track.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") e.currentTarget.blur();
+                        if (e.key === "Escape") cancelEdit();
+                      }}
+                    />
+                  ) : (
+                    track.name
+                  )}
                   {isEditing && editError && <span className={"rowError"}> {editError}</span>}
-                  {!isEditing && rowErrors[track.id] && <span className={"rowError"}> — {rowErrors[track.id]}</span>}
+                  {!isEditing && rowErrors[track.id] && (
+                    <span className={"rowError"}> — {rowErrors[track.id]}</span>
+                  )}
                 </td>
                 <td className={styles.countryCell}>
-                  {track.country && <span className={`fi fi-${track.country.toLowerCase()}`} style={{ marginRight: '0.4rem' }} />}
+                  {track.country && (
+                    <span
+                      className={`fi fi-${track.country.toLowerCase()}`}
+                      style={{ marginRight: "0.4rem" }}
+                    />
+                  )}
                   <CountrySelect
-                    value={track.country ?? ''}
-                    onChange={v => updateCountry(track.id, v)}
+                    value={track.country ?? ""}
+                    onChange={(v) => updateCountry(track.id, v)}
                   />
                 </td>
                 <td>
                   <div className={"actions"}>
-                    <button className="btn btn-danger" onClick={() => startDeleteConfirm(track.id)}>Delete</button>
+                    <button className="btn btn-danger" onClick={() => startDeleteConfirm(track.id)}>
+                      Delete
+                    </button>
                   </div>
                 </td>
               </tr>
-            )
+            );
           })}
         </tbody>
       </table>
     </div>
-  )
+  );
 }

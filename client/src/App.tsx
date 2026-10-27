@@ -1,9 +1,9 @@
-import { Routes, Route, Link, Navigate } from 'react-router-dom'
-import Laptimes from './pages/laptimes/Laptimes'
-import Manage from './pages/manage/Manage'
-import ManageLaps from './pages/manage/ManageLaps'
-import ManageCars from './pages/manage/ManageCars'
-import ManageTracks from './pages/manage/ManageTracks'
+import { Link, Navigate, Route, Routes } from "react-router-dom";
+import Laptimes from "./pages/laptimes/Laptimes";
+import Manage from "./pages/manage/Manage";
+import ManageCars from "./pages/manage/ManageCars";
+import ManageLaps from "./pages/manage/ManageLaps";
+import ManageTracks from "./pages/manage/ManageTracks";
 
 function App() {
   return (
@@ -26,7 +26,7 @@ function App() {
         </Route>
       </Routes>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;

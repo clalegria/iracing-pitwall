@@ -2,19 +2,19 @@
 // Used by table rows, chart tooltips, and chart dots.
 
 const TIERS: Array<{ threshold: number; r: number; g: number; b: number; alpha: number }> = [
-  { threshold: 101,   r: 0,   g: 255, b: 0,   alpha: 0.25 },
-  { threshold: 101.5, r: 60,  g: 220, b: 110, alpha: 0.20 },
-  { threshold: 102,   r: 230, g: 210, b: 0,   alpha: 0.20 },
-  { threshold: 102.5, r: 255, g: 140, b: 0,   alpha: 0.20 },
-  { threshold: 103,   r: 255, g: 90,  b: 0,   alpha: 0.25 },
-]
-const BAD = { r: 220, g: 50, b: 50, alpha: 0.25 }
+  { threshold: 101, r: 0, g: 255, b: 0, alpha: 0.25 },
+  { threshold: 101.5, r: 60, g: 220, b: 110, alpha: 0.2 },
+  { threshold: 102, r: 230, g: 210, b: 0, alpha: 0.2 },
+  { threshold: 102.5, r: 255, g: 140, b: 0, alpha: 0.2 },
+  { threshold: 103, r: 255, g: 90, b: 0, alpha: 0.25 },
+];
+const BAD = { r: 220, g: 50, b: 50, alpha: 0.25 };
 
 // alphaOverride lets callers use a different opacity while keeping the same hue.
 // Omit it to use the default alpha for each tier (used by table rows).
 export function gapBackground(gap: number, alphaOverride?: number): string {
   for (const { threshold, r, g, b, alpha } of TIERS) {
-    if (gap <= threshold) return `rgba(${r}, ${g}, ${b}, ${alphaOverride ?? alpha})`
+    if (gap <= threshold) return `rgba(${r}, ${g}, ${b}, ${alphaOverride ?? alpha})`;
   }
-  return `rgba(${BAD.r}, ${BAD.g}, ${BAD.b}, ${alphaOverride ?? BAD.alpha})`
+  return `rgba(${BAD.r}, ${BAD.g}, ${BAD.b}, ${alphaOverride ?? BAD.alpha})`;
 }

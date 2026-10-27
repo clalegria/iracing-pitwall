@@ -8,14 +8,13 @@
   --accent: #c8cdd8;
   --accent-bg: rgba(200, 205, 216, 0.08);
   --accent-border: rgba(200, 205, 216, 0.3);
-  --shadow:
-    rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+  --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
 
-  --sans: 'DM Mono', ui-monospace, Consolas, monospace;
-  --heading: 'DM Mono', ui-monospace, Consolas, monospace;
+  --sans: "DM Mono", ui-monospace, Consolas, monospace;
+  --heading: "DM Mono", ui-monospace, Consolas, monospace;
   --mono: ui-monospace, Consolas, monospace;
 
-  font: 15px/145% var(--sans);
+  font: 15px / 145% var(--sans);
   letter-spacing: 0.18px;
   color-scheme: dark;
   color: var(--text);
@@ -45,7 +44,11 @@ body {
 }
 
 /* Tables and form elements don't inherit font from the shorthand on :root in all browsers */
-table, input, button, select, textarea {
+table,
+input,
+button,
+select,
+textarea {
   font-family: inherit;
 }
 
@@ -149,7 +152,9 @@ code {
   cursor: pointer;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
   white-space: nowrap;
   background: transparent;
   color: var(--text-h);

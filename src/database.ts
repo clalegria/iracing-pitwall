@@ -1,11 +1,12 @@
-import Database from 'better-sqlite3';
-import path from 'path';
-import dotenv from 'dotenv';
+import Database from "better-sqlite3";
+import dotenv from "dotenv";
+import path from "path";
+
 dotenv.config();
 
 const dbPath = process.env.DB_PATH
   ? path.resolve(process.env.DB_PATH)
-  : path.join(__dirname, '../data/pitwall.db');
+  : path.join(__dirname, "../data/pitwall.db");
 
 const db = new Database(dbPath);
 
@@ -36,6 +37,10 @@ db.exec(`
 `);
 
 // One-time column additions — safe to re-run, errors are swallowed if already applied
-try { db.exec('ALTER TABLE tracks ADD COLUMN country TEXT') } catch { /* already exists */ }
+try {
+  db.exec("ALTER TABLE tracks ADD COLUMN country TEXT");
+} catch {
+  /* already exists */
+}
 
 export default db;

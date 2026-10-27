@@ -12,10 +12,18 @@
   flex-wrap: wrap;
 }
 
-.seasonInput { width: 178px; }
-.weekInput   { width: 72px; }
-.setupInput  { width: 100px; }
-.timeInput   { width: 170px; }
+.seasonInput {
+  width: 178px;
+}
+.weekInput {
+  width: 72px;
+}
+.setupInput {
+  width: 100px;
+}
+.timeInput {
+  width: 170px;
+}
 
 @media (max-width: 600px) {
   .seasonInput,
