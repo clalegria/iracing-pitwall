@@ -43,6 +43,11 @@ Starts by porting the screenshots tool and its agent. `docs/design/look.md`.
 Buy the domain, pick the host, deploy on push behind CI. The author decides when; it can
 come before *the look*. `docs/design/publish.md`.
 
+## 9. Upgrades
+
+Low priority. TypeScript 7 at the root and in the client (now 6 and 5.9), better-sqlite3 13.
+Major versions: read their breaking changes first, one commit each.
+
 ## Someday
 
 - **Laptimes filters**: pickers for season, class, car and track; the API already filters.
