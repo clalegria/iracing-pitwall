@@ -4,6 +4,11 @@ What is left, in order; the order matters because items create work for each oth
 Finished items are deleted. Refer to items by name, not number. Each item's design lives in
 the doc it links.
 
+## 0. GitHub repo
+
+Create it (private until *go live* settles public), add the remote and push; rename
+`master` to `main`; a `.gitattributes` with `eol=lf` like the sibling's, renormalised once.
+
 ## 1. Tooling
 
 pnpm with root scripts (one command starts the editor: server and client), Biome in place
