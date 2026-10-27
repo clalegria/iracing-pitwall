@@ -1,201 +1,65 @@
-# iracing-pitwall — Project Briefing for Claude Code
+# CLAUDE.md
 
-## What This Project Is
+**iracing-pitwall**: a personal dashboard of the author's iRacing lap times: per car, track
+and season, the gap to that season's benchmark lap, and how it moves over time. A hobby
+portfolio piece, largely AI-generated; these rules keep it coherent.
 
-A personal racing intelligence dashboard for iRacing sim racing data. Built by a developer with 17 years of RPGLE/iSeries experience who is new to modern web development — this is a learning project as much as a functional tool. Runs on a home server, accessed via browser from other devices on the local network, and externally via Cloudflare Tunnel.
+- **The author** has 17 years of RPGLE on IBM i and is new to TypeScript, React and web
+  dev; a learning project. When making a design choice, name the web convention behind it
+  and why it fits. Answers succinct.
+- **One user, no accounts**: the author's own laps. No authentication and no external APIs
+  (iRacing, Garage 61): every lap is entered by hand in Manage.
+- **Two halves**: a local editor (Express + SQLite + the Manage pages), started only to
+  edit laps, and a published static site reading an export of the database
+  (`docs/design/publish.md`; not built yet, so Laptimes still reads the API).
+- **Sibling project**: `../alt-hist-race-sim` shares the doc conventions and, later, the
+  fonts and palette. When unsure how something is done there, look.
 
-**Long-term goal:** Make this public so any iRacing member can enter their credentials and view their own stats. All architectural decisions should keep multi-user expansion in mind, even while the app currently serves a single user.
-
----
-
-## Developer Context
-
-- **Language background:** RPGLE on IBM iSeries (legacy). TypeScript and modern web dev are new.
-- **Learning approach:** Wants explanations for every decision, not just copy-paste code. Flag knowledge gaps proactively.
-- **Preferred style:** Succinct, direct answers. No unnecessary padding.
-- **Stack preference:** TypeScript throughout (frontend and backend).
-
----
-
-## Tech Stack
-
-| Layer | Technology | Notes |
-|---|---|---|
-| Backend | Node.js + Express | TypeScript |
-| Database | SQLite via `better-sqlite3` | Single file: `data/pitwall.db` |
-| Frontend | React 19 + Vite | TypeScript, port 5173 in dev |
-| Charts | Recharts | Installed with `--legacy-peer-deps` due to React 19 conflict |
-| Routing | React Router DOM | URL-based navigation |
-| Flags | `flag-icons` npm package | SVG country flags via CSS classes, e.g. `fi fi-de` |
-| HTTP | Express on port 3000 | Vite proxies `/api/*` → `localhost:3000` in dev |
-| Future | Docker + Cloudflare Tunnel | For permanent deployment and external HTTPS access |
-
----
-
-## Database Schema
-
-```sql
-CREATE TABLE cars (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT NOT NULL UNIQUE,
-  class TEXT  -- nullable, not all cars belong to a named class
-);
-
-CREATE TABLE tracks (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT NOT NULL UNIQUE,
-  country TEXT  -- nullable, ISO 3166-1 alpha-2 code e.g. "DE", "US", "GB"
-);
-
-CREATE TABLE laps (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  car_id INTEGER NOT NULL REFERENCES cars(id),
-  track_id INTEGER NOT NULL REFERENCES tracks(id),
-  season TEXT NOT NULL,           -- e.g. "2025S3"
-  week INTEGER,                   -- nullable, 1–13
-  my_laptime_ms INTEGER NOT NULL, -- lap time in milliseconds
-  benchmark_laptime_ms INTEGER NOT NULL, -- season world record in ms
-  setup_type TEXT,                -- "Fixed" or "Open"
-  UNIQUE(car_id, track_id, season) -- one entry per car/track/season combo
-);
+## Commands
+npm for now, no root scripts (pnpm arrives with *Tooling* in the roadmap):
 ```
-
-**Key design decisions:**
-- Lap times stored as milliseconds (integers) — formatting happens in app code
-- Season + car + track is the unique key, not season + week + car + track
-- Week is nullable and informational
-- `class` on cars is nullable — single-make series cars have no meaningful class grouping
-- `country` on tracks stores ISO alpha-2 codes — future-proof for SVG flag display
-- `country` column was added via `ALTER TABLE` migration in `src/database.ts` (try/catch pattern) to preserve existing data
-- **Multi-user note:** when user accounts are added, a `users` table and `user_id` scoping will be needed on laps and any future user-specific data
-
----
-
-## API Endpoints
-
-All endpoints are on Express (port 3000). In development, React calls them via `/api/` prefix which Vite proxies.
-
-| Method | Path | Description |
-|---|---|---|
-| GET | `/` | Health check |
-| GET | `/laps` | All laps with car/track joined. Filters: `season`, `car_class`, `car`, `track`. Returns `car_id`, `track_id`, `track_country` in addition to display fields |
-| GET | `/cars` | All cars ordered by class then name |
-| GET | `/tracks` | All tracks ordered by name, includes `country` |
-| GET | `/classes` | Distinct car classes as a flat string array |
-| POST | `/laps` | Add a lap. Returns full joined row |
-| PUT | `/laps/:id` | Update a lap. Returns full joined row |
-| DELETE | `/laps/:id` | Delete a lap |
-| POST | `/cars` | Add a car |
-| PUT | `/cars/:id` | Update a car |
-| DELETE | `/cars/:id` | Blocked if car is used by any lap (409) |
-| POST | `/tracks` | Add a track |
-| PUT | `/tracks/:id` | Update a track |
-| DELETE | `/tracks/:id` | Blocked if track is used by any lap (409) |
-
----
-
-## App Sections
-
-### Laptimes (`/`)
-Analysis view. Collapsible sections: All-time chart, Most recent table, Per season, Per class, Per car, Per track. Shows gap % vs benchmark lap. Country flags shown next to track names using `flag-icons`.
-
-### Manage (`/manage`)
-CRUD management for all three data entities. Sub-pages via pill nav:
-
-- **`/manage/laps`** — Add/edit/delete laps. Edit opens an expanded panel below the row (not inline, to fit all 7 fields). Lap times entered as `M:SS.mmm` text, validated and parsed to ms on save.
-- **`/manage/cars`** — Add/edit/delete cars. Name: click-to-edit inline (blur/Enter saves). Class: always-visible `<input list="car-classes">` datalist combobox (saves on blur, restores on accidental focus-blur).
-- **`/manage/tracks`** — Add/edit/delete tracks. Name: click-to-edit inline. Country: always-visible `<select>` (saves immediately on change). Delete blocked if track is used by a lap.
-
----
-
-## Key Frontend Patterns
-
-### Custom hook for data fetching
-`useLaps(filters?)` in `client/src/hooks/useLaps.ts` — accepts optional filter object, returns `{ laps, loading }`.
-
-```typescript
-const { laps, loading } = useLaps({ car_class: 'GT3' })
+npx ts-node src/server.ts        # the API on http://localhost:3000, config from .env
+cd client && npm run dev         # the web app on http://localhost:5173, /api/* → :3000
+cd client && npm run build       # tsc -b, then vite build
+npx tsc --noEmit                 # typecheck the server (root)
+cd client && npx tsc -b          # typecheck the client
+cd client && npm run lint        # ESLint
 ```
+**The checks** are both `tsc` runs and lint. No tests yet. Lint fails on errors that were
+already there until *Tooling* fixes them; don't fix them inside other work.
 
-### Lap interface
-Defined in `useLaps.ts`, import from there:
-```typescript
-export interface Lap {
-  id: number
-  season: string
-  week: number
-  my_laptime_ms: number
-  benchmark_laptime_ms: number
-  gap_percent: number      // pre-computed by SQL: ROUND(my/benchmark * 100, 3)
-  setup_type: string
-  car: string
-  car_class: string
-  track: string
-  track_country: string | null  // ISO alpha-2, used to render flag-icons
-}
-```
+## Invariants
+- **`data/pitwall.db` is the only copy of the data, and it is gitignored.** Never delete,
+  recreate or bulk-rewrite it, never drop or rebuild a table, and never run
+  `src/import.ts` (a one-off, already run) unless the author asks.
+- **Schema changes are additive migrations** in `src/database.ts`, safe to re-run.
+- **Lap times are integer milliseconds** in the database and the API; `M:SS.mmm` exists
+  only in the display layer and Manage's inputs.
+- **One lap per (car, track, season)**: the unique key. Week is nullable and informational.
+- **Season is `YYYYSn`**, n the quarter 1–4.
+- **The gap is computed once, in SQL** (`gap_percent`); the client never recomputes it.
+- **Never show another driver's name**: iRacing hides them for privacy. A benchmark is a
+  time, not a person.
+- **Nothing published can write**: Manage and the write endpoints are local-only.
+- Config and secrets only in the gitignored `.env`.
 
-### Shared components
-- `Collapsible` — lazy-mounted collapsible section with toggle. In `client/src/components/`.
-- `ChartLegend` — SLOWER/FASTER caret indicator for gap charts. In `client/src/components/`.
-- `ChartTooltip` — Recharts tooltip for gap values. In `client/src/components/`.
-- `GapLineChart` — unified line chart for gap data. In `client/src/pages/laptimes/components/`.
-- `LapTable` — config-driven lap table (pass a `columns` array). In `client/src/pages/laptimes/components/`.
+## Glossary
+- **Benchmark**: the season's fastest lap in that car at that track, looked up by hand on
+  Garage 61 and entered with the lap; a Fixed-setup lap is compared only with a Fixed one.
+- **Gap**: my lap ÷ benchmark × 100; 100 is matching it, higher is slower.
+- **Class**: a car's group (GT3, GT4); null for a single-make series.
 
-### Shared utilities
-- `client/src/utils/formatLaptime.ts` — `formatLaptime(ms)`, `formatGapMs(myMs, benchmarkMs)`
-- `client/src/utils/gapStyle.ts` — `gapBackground(gap, alphaOverride?)` — single source for performance tier colours
-- `client/src/utils/grouping.ts` — `groupBySeason(laps)`, `groupByField(laps, keyFn)`, `avgGap(laps)`
-- `client/src/utils/api.ts` — `apiCall(url, options?)` — shared fetch wrapper used by all Manage pages
+## Conventions
+- TypeScript strict; no `any` without a comment saying why.
+- API query params are snake_case (`car_class`, `season`, `track`).
+- Conventional commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`), imperative, small.
+- Dependencies: take the latest stable version unless a peer conflict forces otherwise; say
+  which and why.
 
-### Shared global CSS (`client/src/index.css`)
-Beyond the base reset and design tokens, `index.css` contains global utility classes used across pages:
-- `.page`, `.note` — layout and body text utilities
-- `.btn`, `.btn-primary`, `.btn-danger` — button styles
-- `.form-input` — text input / select base style
-- `.manageTable` — shared table styles (th, td, hover) used by all three Manage pages
-- `.formError`, `.rowError` — red error text
-- `.actions` — flex row of action buttons, right-aligned
-- `.nameCell` — clickable cell cursor style (used for inline name editing)
-
----
-
-## Data Sources — Current and Planned
-
-| Data | Source | Status |
-|---|---|---|
-| Historical lap times (2024S2–2026S2) | Manually compiled CSV, imported once | Done — 79 entries in SQLite |
-| Future lap times | Garage 61 API (`/v1/findLaps`) | Planned — personal laps only, no global search |
-| Season world record benchmarks | iRacing Data API (`/data/stats/world_records`) | Blocked — iRacing has paused OAuth client ID registration as of March 2026 |
-| Season schedule / calendar | iRacing Data API | Blocked for same reason |
-
-**Garage 61 note:** Only returns laps driven by yourself or teammates. Global lap search is not available via API for privacy reasons. Benchmark world records must come from iRacing's API. Garage 61 also only stores data for ~1 year, so historical data beyond that relies on the manually imported CSV.
-
-**iRacing OAuth note:** Legacy authentication was removed December 9, 2025. The new OAuth flow requires a Client ID obtained by registering with iRacing. As of March 23, 2026 iRacing has paused new OAuth client ID registrations. Monitor iRacing forums and release notes for when this reopens. The correct flow for a personal/headless app is **Password Limited Grant**. For the eventual multi-user public version, **Authorization Code Flow** will be needed instead.
-
-**Privacy note:** iRacing has recently restricted driver name visibility behind authentication due to privacy concerns. Do not expose other drivers' names in any part of the app.
-
----
-
-## Planned Features (deferred)
-
-- **Docker + Cloudflare Tunnel:** containerise for permanent home server deployment with external HTTPS URL
-- **Garage 61 API integration:** automatic lap sync after each race (unblocked, implement next)
-- **iRacing API integration:** world record benchmarks + season schedule (blocked pending OAuth registration)
-- **Season schedule view:** week-by-week grid with track ownership indicators and race times
-- **More sections:** Race performance, Purchase history (private), Wishlist (private)
-- **Authentication:** required before going multi-user or making private sections work
-- **Multi-user / public:** long-term goal — any iRacing member can log in and view their own stats
-
----
-
-## Conventions and Preferences
-
-- TypeScript strict mode throughout — no `any` unless absolutely necessary and commented
-- Milliseconds for all lap time storage; format to `MM:SS.mmm` in display layer
-- Season format: `YYYYSx` e.g. `2025S3` (year + S + quarter number 1–4)
-- API query params use snake_case: `car_class`, `season`, `track`
-- React components in PascalCase, hooks prefixed with `use`
-- Explanations required for non-obvious decisions — this is a learning project
-- Shared CSS goes in `index.css` as global classes (not a shared CSS module) — consistent with how `.btn`, `.note` etc. work
-- `apiCall` utility in `client/src/utils/api.ts` must be used for all fetch calls in Manage pages — never inline fetch with try/catch
+## Docs
+- `docs/ROADMAP.md` is what to build next; `docs/DECISIONS.md` is what to ask the author
+  about, not assume. Read both when picking up a roadmap item.
+- `.claude/rules/*.md` hold subsystem rules, loaded by path. How to write any doc:
+  `.claude/rules/docs.md`.
+- A change that makes a doc wrong fixes it in the same commit.
+- Which model does what, and when to use subagents (`.claude/agents/`): @AGENTS.md
