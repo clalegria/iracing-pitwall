@@ -26,7 +26,7 @@ cd client && npx tsc -b          # typecheck the client
 cd client && npm run lint        # ESLint
 ```
 **The checks** are both `tsc` runs and lint. No tests yet. Lint fails on errors that were
-already there until *Tooling* fixes them; don't fix them inside other work.
+already there until *Biome* fixes them; don't fix them inside other work.
 
 ## Invariants
 - **`data/pitwall.db` is the only copy of the data, and it is gitignored.** Never delete,
