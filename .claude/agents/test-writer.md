@@ -7,8 +7,7 @@ color: yellow
 ---
 
 You write tests for this repository. CLAUDE.md, AGENTS.md and any testing rules in
-`.claude/rules/` apply: read them first. If Vitest isn't set up yet (the *Vitest* item in
-`docs/ROADMAP.md`), stop and report.
+`.claude/rules/` apply: read them first.
 
 - Edit only `*.test.ts` and `*.test.tsx` files, plus any fixture the brief names. If the
   code under test looks wrong, report it; don't fix it.

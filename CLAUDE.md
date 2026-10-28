@@ -22,13 +22,15 @@ pnpm install      # after a pull or a dependency change
 pnpm dev          # the editor: API on :3000 (config from .env) and web app on :5173
 pnpm build        # the client: tsc -b, then vite build
 pnpm typecheck    # the server, then the client
-pnpm lint         # Biome: lint and format check, all but Markdown
+pnpm test         # Vitest, once; `pnpm --filter client test:watch` to re-run on save
+pnpm lint         # Biome: lint and format check, all but Markdown and the lockfile
 pnpm format       # Biome: apply formatting and safe fixes
 ```
 A new dependency goes in with `pnpm add` in its package's folder; one that runs an install
 script also needs an `allowBuilds` entry in `pnpm-workspace.yaml`.
-**The checks** are `pnpm typecheck` and `pnpm lint`. No tests yet. Lint fails only on errors;
-a `biome-ignore` carries its reason.
+**The checks** are `pnpm typecheck`, `pnpm test` and `pnpm lint`. Tests sit beside the code
+they test as `*.test.ts`, client only so far. Lint fails only on errors; a `biome-ignore`
+carries its reason.
 
 ## Invariants
 - **`data/pitwall.db` is the only copy of the data, and it is gitignored.** Never delete,
