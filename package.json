@@ -13,8 +13,9 @@
     "dev:server": "ts-node src/server.ts",
     "dev:client": "pnpm --filter client dev",
     "build": "pnpm --filter client build",
-    "typecheck": "tsc --noEmit && pnpm --filter client typecheck",
-    "test": "pnpm --filter client test",
+    "typecheck": "tsc --noEmit && tsc -p scripts && pnpm --filter client typecheck",
+    "test": "pnpm check-docs && pnpm --filter client test",
+    "check-docs": "node scripts/check-docs.mts",
     "lint": "biome check .",
     "format": "biome check --write ."
   },

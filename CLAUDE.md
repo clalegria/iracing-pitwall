@@ -21,8 +21,9 @@ pnpm only (a pnpm workspace: the root is the server, `client/` the web app), fro
 pnpm install      # after a pull or a dependency change
 pnpm dev          # the editor: API on :3000 (config from .env) and web app on :5173
 pnpm build        # the client: tsc -b, then vite build
-pnpm typecheck    # the server, then the client
-pnpm test         # Vitest, once; `pnpm --filter client test:watch` to re-run on save
+pnpm typecheck    # the server, `scripts/`, then the client
+pnpm test         # the docs check, then Vitest once; `pnpm --filter client test:watch` on save
+pnpm check-docs   # rule files' paths: match real files; docs within their line limits
 pnpm lint         # Biome: lint and format check, all but Markdown and the lockfile
 pnpm format       # Biome: apply formatting and safe fixes
 ```
