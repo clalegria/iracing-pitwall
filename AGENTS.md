@@ -12,22 +12,26 @@ its task:
 - Never show another driver's name.
 - No commits, pushes, installs, or edits outside the files the brief assigns.
 
-## The main agent (Opus 5.5, high effort)
+## The main agent (Opus, high effort)
 Owns the outcome: reads intent, makes architectural calls, plans, does hard debugging,
 reviews risky changes, settles conflicting findings, integrates subagent work, runs the
 final checks and commits. Delegation hands off labour, never ownership.
 
+**Opus plans, Sonnet builds**, as in the sibling projects. The main agent writes no code
+beyond a tiny edit (a line or two, a doc tweak): any real implementation, even a small
+feature, goes to an `implementer` with a tight brief, to save the author's Opus budget.
+
 ## Who does what
 | Task | Model | Effort | Execution |
 |---|---|---|---|
-| Architecture, plans, design docs, complex reasoning | Opus 5.5 | high | Main agent |
-| Hard debugging, major refactor | Opus 5.5 | high | Main agent; `Explore` for fact-finding |
-| The database, its schema, migrations or data; what the published build exposes | Opus 5.5 | high | Main agent only |
-| Well-defined slice of an agreed plan; drafting rule files from the code | Sonnet 5.5 | medium; high if subtle | `implementer` |
-| Tests for written or specified code | Sonnet 5.5 | medium | `test-writer` |
-| Focused correctness and convention review, docs checked against code | Sonnet 5.5 | medium | `reviewer` |
-| Searches, call sites, doc summaries | Haiku 5.5 | medium; low for a plain lookup | `Explore` |
-| Bulk mechanical edit across many files | Haiku 5.5 | low | `implementer` with `model: "haiku"` |
+| Architecture, plans, design docs, complex reasoning | Opus | high | Main agent |
+| Hard debugging, major refactor | Opus | high | Main agent; `Explore` for fact-finding |
+| The database, its schema, migrations or data; what the published build exposes; Cloudflare, CI | Opus | high | Main agent only |
+| Well-defined slice of an agreed plan; drafting rule files from the code | Sonnet | medium; high if subtle | `implementer` |
+| Tests for written or specified code | Sonnet | medium | `test-writer` |
+| Focused correctness and convention review, docs checked against code | Sonnet | medium | `reviewer` |
+| Searches, call sites, doc summaries | Haiku | medium; low for a plain lookup | `Explore` |
+| Bulk mechanical edit across many files | Haiku | low | `implementer` with `model: "haiku"` |
 | Small, explicit edit | — | — | Main agent inline: a spawn costs more than the edit |
 
 An Agent call's `model` and `effort` override the agent's defaults; pass them where a row
@@ -41,8 +45,8 @@ re-reads what you already know), and can come back as a summary:
 - tests or a review that gain from a fresh pair of eyes.
 
 Keep it inline for a small edit, phases that share a lot of context, two agents on one
-file, or when the author is iterating with you. Use the fewest agents that help. This repo
-is small: most tasks are inline.
+file, or when the author is iterating with you. Use the fewest agents that help: one
+`implementer` for a set of small related changes, never one per small step.
 
 ## Working economically
 Every call re-sends the whole context, so cost grows with calls × context size.
