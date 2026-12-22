@@ -2,7 +2,7 @@
   "name": "iracing-pitwall",
   "version": "1.0.0",
   "private": true,
-  "license": "ISC",
+  "license": "UNLICENSED",
   "type": "commonjs",
   "packageManager": "pnpm@11.22.0",
   "engines": {

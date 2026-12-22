@@ -12,6 +12,8 @@ portfolio piece, largely AI-generated; these rules keep it coherent.
 - **Two halves, one codebase**: `pnpm dev` is the local editor (Express + SQLite + Manage),
   run only to edit laps; `pnpm build` is the published static site, Laptimes alone, reading
   `client/src/export/pitwall.json`. The loop: edit in the editor, commit the JSON, push.
+- **Live at `iracing.clalegria.dev`**: a Cloudflare Worker of static files
+  (`wrangler.jsonc`), built by Cloudflare on every push to `main`: a push publishes.
 - **Sibling project**: `../alt-hist-race-sim` shares the doc conventions and, later, the
   fonts and palette. When unsure how something is done there, look.
 

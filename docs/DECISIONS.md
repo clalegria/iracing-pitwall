@@ -4,7 +4,7 @@ Questions waiting on the author. Confirm before implementing — do not assume. 
 settled, **delete it here**: the outcome goes into `docs/ROADMAP.md` if it is work still to
 do, or `.claude/rules/` once it is built.
 
-Publishing's and the look's open questions are marked OPEN in their design docs.
+The look's open questions are marked OPEN in its design doc.
 
 ## Do race results, purchases and a wishlist survive?
 
