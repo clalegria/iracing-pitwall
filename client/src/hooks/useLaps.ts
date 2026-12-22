@@ -39,19 +39,35 @@ function buildQuery(filters: Filters): string {
 function useApiLaps(filters: Filters = {}) {
   const [laps, setLaps] = useState<Lap[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const url = buildQuery(filters);
 
   useEffect(() => {
+    // Set by the cleanup, so a superseded fetch can't overwrite a newer one.
+    let stale = false;
     setLoading(true);
+    setError(null);
     fetch(url)
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then((data) => {
+        if (stale) return;
         setLaps(data);
         setLoading(false);
+      })
+      .catch((err: unknown) => {
+        if (stale) return;
+        setError(String(err));
+        setLoading(false);
       });
+    return () => {
+      stale = true;
+    };
   }, [url]);
 
-  return { laps, loading };
+  return { laps, loading, error };
 }
 
 // The published site: the export, bundled at build time, filtered as the API would.
@@ -63,7 +79,7 @@ function useExportedLaps(filters: Filters = {}) {
       (!filters.car || lap.car === filters.car) &&
       (!filters.track || lap.track === filters.track),
   );
-  return { laps, loading: false };
+  return { laps, loading: false, error: null as string | null };
 }
 
 // Vite replaces import.meta.env.DEV with a constant, so the build drops useApiLaps.

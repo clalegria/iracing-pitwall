@@ -4,6 +4,15 @@ import { LAP_ORDER, LAP_SELECT } from "../lapSelect";
 
 const router = Router();
 
+// The message for a pair of lap times that can't be saved, or null if both are fine.
+function lapTimeError(...times: unknown[]): string | null {
+  if (times.some((t) => t === undefined || t === null)) return "Lap times are required";
+  if (!times.every((t) => typeof t === "number" && Number.isInteger(t) && t > 0)) {
+    return "Lap times must be positive whole milliseconds";
+  }
+  return null;
+}
+
 router.get("/", (req, res) => {
   const { season, car_class, car, track } = req.query;
 
@@ -53,8 +62,9 @@ router.post("/", (req, res) => {
     res.status(400).json({ error: "Invalid season format — use YYYYSx, e.g. 2026S2" });
     return;
   }
-  if (typeof my_laptime_ms !== "number" || typeof benchmark_laptime_ms !== "number") {
-    res.status(400).json({ error: "Lap times are required" });
+  const timeError = lapTimeError(my_laptime_ms, benchmark_laptime_ms);
+  if (timeError) {
+    res.status(400).json({ error: timeError });
     return;
   }
   try {
@@ -107,8 +117,9 @@ router.put("/:id", (req, res) => {
     res.status(400).json({ error: "Invalid season format — use YYYYSx, e.g. 2026S2" });
     return;
   }
-  if (typeof my_laptime_ms !== "number" || typeof benchmark_laptime_ms !== "number") {
-    res.status(400).json({ error: "Lap times are required" });
+  const timeError = lapTimeError(my_laptime_ms, benchmark_laptime_ms);
+  if (timeError) {
+    res.status(400).json({ error: timeError });
     return;
   }
   try {

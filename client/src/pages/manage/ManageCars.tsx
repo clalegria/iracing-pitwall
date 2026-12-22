@@ -136,6 +136,11 @@ export default function ManageCars() {
 
     if (newClass === car.class) return; // no change, skip PUT
 
+    await saveClass(car, newClass);
+  }
+
+  async function saveClass(car: Car, newClass: string | null) {
+    clearRowError(car.id);
     const { ok, body } = await apiCall(`/api/cars/${car.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -287,23 +292,35 @@ export default function ManageCars() {
                   )}
                 </td>
                 <td>
-                  <input
-                    list="car-classes"
-                    className={`form-input ${styles.classInput}`}
-                    placeholder="No class"
-                    value={classInputs[car.id] ?? car.class ?? ""}
-                    onFocus={() => {
-                      setClassPrefocus((prev) => ({ ...prev, [car.id]: car.class }));
-                      setClassInputs((prev) => ({ ...prev, [car.id]: "" }));
-                    }}
-                    onChange={(e) =>
-                      setClassInputs((prev) => ({ ...prev, [car.id]: e.target.value }))
-                    }
-                    onBlur={() => handleClassBlur(car)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") e.currentTarget.blur();
-                    }}
-                  />
+                  <div className={styles.classCell}>
+                    <input
+                      list="car-classes"
+                      className={`form-input ${styles.classInput}`}
+                      placeholder="No class"
+                      value={classInputs[car.id] ?? car.class ?? ""}
+                      onFocus={() => {
+                        setClassPrefocus((prev) => ({ ...prev, [car.id]: car.class }));
+                        setClassInputs((prev) => ({ ...prev, [car.id]: "" }));
+                      }}
+                      onChange={(e) =>
+                        setClassInputs((prev) => ({ ...prev, [car.id]: e.target.value }))
+                      }
+                      onBlur={() => handleClassBlur(car)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") e.currentTarget.blur();
+                      }}
+                    />
+                    {car.class !== null && (
+                      <button
+                        type="button"
+                        className="btn"
+                        aria-label={`Clear the class of ${car.name}`}
+                        onClick={() => saveClass(car, null)}
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
                 </td>
                 <td>
                   <div className={"actions"}>

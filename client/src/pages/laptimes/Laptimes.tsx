@@ -213,13 +213,22 @@ function SeasonAveragesTable({ seasons, allLaps }: { seasons: [string, Lap[]][];
 }
 
 function Laptimes() {
-  const { laps, loading } = useLaps();
+  const { laps, loading, error } = useLaps();
 
   if (loading)
     return (
       <p className="note" style={{ padding: "2rem" }}>
         Loading...
       </p>
+    );
+
+  // Only the API can fail; the DEV guard keeps this text out of the published bundle.
+  if (import.meta.env.DEV && error)
+    return (
+      <div className="page">
+        <h1>Laptimes</h1>
+        <p className="note">The laps couldn't be loaded. Check that the server is running.</p>
+      </div>
     );
 
   if (laps.length === 0)
@@ -242,12 +251,9 @@ function Laptimes() {
       </div>
     );
 
-  const allTimeData: LineDataPoint[] = laps.map((lap, i) => ({
-    index: i,
-    label: `${lap.season} W${lap.week} - ${lap.car} @ ${lap.track}`,
-    xLabel: lap.week != null ? `${lap.season} W${lap.week}` : lap.season,
-    gap: lap.gap_percent,
-  }));
+  const allTimeData = lapLineData(laps, (lap) =>
+    lap.week != null ? `${lap.season} W${lap.week}` : lap.season,
+  );
 
   const last10 = [...laps]
     .sort((a, b) => b.season.localeCompare(a.season) || (b.week ?? 0) - (a.week ?? 0))
@@ -269,12 +275,12 @@ function Laptimes() {
       <p className="note">
         This page shows the performance gap between the best laptime in a given car/track combo,
         compared to the best laptime registered in Garage 61 for the same combo in the same season.
-        Fixed setup laptimes, are compared only to fixed setup benchmarks.
+        Fixed setup laptimes are compared only to fixed setup benchmarks.
       </p>
       {import.meta.env.DEV && (
         <p className="note">
-          Laptimes are entered manually in the (private) Manage section of the app. Integration with
-          iRacing's API is planned for the future.
+          Laptimes are entered by hand in the Manage section, which exists only in this local
+          editor.
         </p>
       )}
 

@@ -9,6 +9,12 @@
   width: 210px;
 }
 
+.classCell {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
 @media (max-width: 600px) {
   .addForm {
     flex-wrap: wrap;

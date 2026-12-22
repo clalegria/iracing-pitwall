@@ -29,7 +29,8 @@ function parseLaptime(str: string): number | null {
   const sec = parseInt(m[2]);
   const ms = parseInt(m[3]);
   if (sec >= 60) return null;
-  return min * 60000 + sec * 1000 + ms;
+  const total = min * 60000 + sec * 1000 + ms;
+  return total > 0 ? total : null;
 }
 
 function isValidSeason(s: string): boolean {

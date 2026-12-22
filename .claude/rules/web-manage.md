@@ -25,9 +25,10 @@ only place a lap or a benchmark is entered.
 - **A refused delete** (409, still used by a lap) lands in `rowErrors`, keyed by id, not
   in the edit error.
 - **A car's class box clears on focus** so the datalist offers every class, and blurring
-  while empty restores the old class. So emptying the box does not remove a class.
+  while empty restores the old class. Only the Clear button removes a class.
 - **A lap edit is a panel below the row with an explicit Save**, no blur-save: seven
   fields don't fit inline.
 - **The week bound and the `M:SS.mmm` format are checked only in the client**
-  (`validateForm`, `parseLaptime` in `ManageLaps`); the server checks just the season.
+  (`validateForm`, `parseLaptime` in `ManageLaps`); the server checks the season and that
+  lap times are positive integers.
 - **`countries.ts` is the one list of country codes**, feeding the track country select.
