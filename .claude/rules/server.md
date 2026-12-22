@@ -3,6 +3,8 @@ paths:
   - "src/server.ts"
   - "src/database.ts"
   - "src/import.ts"
+  - "src/export.ts"
+  - "src/lapSelect.ts"
   - "src/routes/*.ts"
   - "tsconfig.json"
 ---
@@ -22,9 +24,13 @@ shared connection; `routes/{laps,cars,tracks}.ts` are mounted in `server.ts`.
 - **POST and PUT on laps return the full joined row** (`LAP_SELECT`), the same shape as
   `GET /laps`; the client appends it to state. Cars and tracks return only their own columns.
   A DELETE succeeds with `{ success: true }`.
-- **`GET /laps` repeats the `LAP_SELECT` text inline** instead of using it. Change a
-  selected column or the join in both places, or the list and the single-row responses
-  drift apart. Filter values always go in as `?` parameters, never into the SQL string.
+- **`LAP_SELECT` (`lapSelect.ts`) is the one lap row** for `GET /laps`, POST/PUT and the
+  export; a column added there reaches the published site, so it must never name another
+  driver. Filter values always go in as `?` parameters, never into the SQL string.
+- **Every successful non-GET request re-exports** (middleware in `server.ts`) to
+  `client/src/export/pitwall.json`, which is committed: it is the published data and the
+  only backup. A write path outside Express must call `exportData()` itself. A failed
+  export is logged, not returned: the write already happened.
 - **Deleting a car or track used by a lap is a 409**, checked in the handler, not by a
   foreign key (`foreign_keys` is never turned on); the message is the count of laps.
 - **A new column is a try/catch `ALTER TABLE ... ADD COLUMN`** under the existing one in

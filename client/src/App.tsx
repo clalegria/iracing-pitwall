@@ -12,18 +12,21 @@ function App() {
         <span className="app-nav__brand">iRacing Pitwall</span>
         <div className="app-nav__links">
           <Link to="/laptimes">Laptimes</Link>
-          <Link to="/manage">Manage</Link>
+          {import.meta.env.DEV && <Link to="/manage">Manage</Link>}
         </div>
       </nav>
       <Routes>
         <Route path="/" element={<Navigate to="/laptimes" replace />} />
         <Route path="/laptimes" element={<Laptimes />} />
-        <Route path="/manage" element={<Manage />}>
-          <Route index element={<Navigate to="laps" replace />} />
-          <Route path="laps" element={<ManageLaps />} />
-          <Route path="cars" element={<ManageCars />} />
-          <Route path="tracks" element={<ManageTracks />} />
-        </Route>
+        {/* Local-only: the build replaces DEV with false and drops Manage entirely. */}
+        {import.meta.env.DEV && (
+          <Route path="/manage" element={<Manage />}>
+            <Route index element={<Navigate to="laps" replace />} />
+            <Route path="laps" element={<ManageLaps />} />
+            <Route path="cars" element={<ManageCars />} />
+            <Route path="tracks" element={<ManageTracks />} />
+          </Route>
+        )}
       </Routes>
     </div>
   );

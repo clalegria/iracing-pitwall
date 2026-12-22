@@ -1,30 +1,7 @@
-# The static site and going live
+# Going live
 
-The published app is static files; the database stays on the author's PC. The roadmap holds
-the order (*the static site*, then *go live*); this holds the design.
-
-## The two halves
-
-- DECIDED: **the editor is local**. One command starts Express, SQLite and the Vite dev
-  server with Manage; it runs only while the author edits laps. Nothing of it is published,
-  so there is nothing to lock: no login, no server online, no home server that must stay up.
-- DECIDED: **`pnpm export` writes the laps to JSON, committed to git**. Committing it is
-  the publish step, and it makes git the database's backup (`data/` is gitignored).
-- DECIDED: **the file holds all three tables**, or it is no backup: cars and tracks as
-  stored (a car with no laps yet included), laps as `GET /laps` returns them, which carry
-  `car_id` and `track_id`. The site reads only the laps, so the `Lap` type doesn't change.
-- PROPOSED: **imported at build time** (`import laps from …json`), not fetched: no loading
-  state, and the type checker sees the data. A new lap means a rebuild, which a push to
-  the host does anyway.
-- PROPOSED: **the dev server reads the API, the build reads the JSON**, chosen by
-  `import.meta.env.DEV` in the hook, so an edit shows at once while editing.
-- PROPOSED: **the server re-exports after every successful write**, so the JSON can't
-  fall behind; `pnpm export` stays for a manual run. The author's loop: start the editor,
-  edit, commit the JSON, push.
-- DECIDED: **Manage is left out of the build**: its routes and nav link sit behind
-  `import.meta.env.DEV`, which Vite replaces with `false` and then drops the dead code.
-  The Laptimes page's empty-state link and its note about Manage go too. Check by
-  searching `dist/` for a Manage-only string.
+The published app is `pnpm build`'s static files, the lap data bundled in; the database
+stays on the author's PC. This holds the design of putting it online.
 
 ## Going live
 

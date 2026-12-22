@@ -1,6 +1,7 @@
 import cors from "cors";
 import dotenv from "dotenv";
 import express from "express";
+import { exportData } from "./export";
 import carsRouter from "./routes/cars";
 import lapsRouter from "./routes/laps";
 import tracksRouter from "./routes/tracks";
@@ -12,6 +13,21 @@ const PORT = process.env.PORT ? parseInt(process.env.PORT) : 3000;
 
 app.use(cors());
 app.use(express.json());
+
+// After every successful write, rewrite the export so the committed JSON can't fall behind.
+app.use((req, res, next) => {
+  if (req.method !== "GET") {
+    res.on("finish", () => {
+      if (res.statusCode >= 400) return;
+      try {
+        exportData();
+      } catch (err) {
+        console.error(`[${new Date().toISOString()}] Export failed:`, err);
+      }
+    });
+  }
+  next();
+});
 
 app.get("/", (_req, res) => {
   res.json({ message: "Pitwall is running" });

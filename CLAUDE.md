@@ -9,9 +9,9 @@ portfolio piece, largely AI-generated; these rules keep it coherent.
   and why it fits. Answers succinct.
 - **One user, no accounts**: the author's own laps. No authentication and no external APIs
   (iRacing, Garage 61): every lap is entered by hand in Manage.
-- **Two halves**: a local editor (Express + SQLite + the Manage pages), started only to
-  edit laps, and a published static site reading an export of the database
-  (`docs/design/publish.md`; not built yet, so Laptimes still reads the API).
+- **Two halves, one codebase**: `pnpm dev` is the local editor (Express + SQLite + Manage),
+  run only to edit laps; `pnpm build` is the published static site, Laptimes alone, reading
+  `client/src/export/pitwall.json`. The loop: edit in the editor, commit the JSON, push.
 - **Sibling project**: `../alt-hist-race-sim` shares the doc conventions and, later, the
   fonts and palette. When unsure how something is done there, look.
 
@@ -21,6 +21,7 @@ pnpm only (a pnpm workspace: the root is the server, `client/` the web app), fro
 pnpm install      # after a pull or a dependency change
 pnpm dev          # the editor: API on :3000 (config from .env) and web app on :5173
 pnpm build        # the client: tsc -b, then vite build
+pnpm export       # rewrite the JSON export by hand; the editor already does it on each save
 pnpm typecheck    # the server, `scripts/`, then the client
 pnpm test         # the docs check, then Vitest once; `pnpm --filter client test:watch` on save
 pnpm check-docs   # rule files' paths: match real files; docs within their line limits
@@ -34,7 +35,8 @@ they test as `*.test.ts`, client only so far. Lint fails only on errors; a `biom
 carries its reason.
 
 ## Invariants
-- **`data/pitwall.db` is the only copy of the data, and it is gitignored.** Never delete,
+- **`data/pitwall.db` is the only live copy of the data, and it is gitignored**; the
+  committed export is its backup, so never hand-edit that or commit it emptied. Never delete,
   recreate or bulk-rewrite it, never drop or rebuild a table, and never run
   `src/import.ts` (a one-off, already run) unless the author asks.
 - **Schema changes are additive migrations** in `src/database.ts`, safe to re-run.

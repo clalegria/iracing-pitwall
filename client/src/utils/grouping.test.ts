@@ -57,7 +57,7 @@ describe("groupBySeason", () => {
   it("orders laps within a season by week, latest first", () => {
     for (const [, group] of groups) {
       const weeks = group.map((l) => l.week);
-      expect(weeks).toEqual([...weeks].sort((a, b) => b - a));
+      expect(weeks).toEqual([...weeks].sort((a, b) => (b ?? 0) - (a ?? 0)));
     }
   });
 

@@ -227,11 +227,17 @@ function Laptimes() {
       <div className="page">
         <h1>Laptimes</h1>
         <p className="note">
-          No laps recorded yet. Add some in the{" "}
-          <a href="/manage/laps" style={{ color: "var(--accent)" }}>
-            Manage
-          </a>{" "}
-          section.
+          No laps recorded yet.
+          {import.meta.env.DEV && (
+            <>
+              {" "}
+              Add some in the{" "}
+              <a href="/manage/laps" style={{ color: "var(--accent)" }}>
+                Manage
+              </a>{" "}
+              section.
+            </>
+          )}
         </p>
       </div>
     );
@@ -265,10 +271,12 @@ function Laptimes() {
         compared to the best laptime registered in Garage 61 for the same combo in the same season.
         Fixed setup laptimes, are compared only to fixed setup benchmarks.
       </p>
-      <p className="note">
-        Laptimes are entered manually in the (private) Manage section of the app. Integration with
-        iRacing's API is planned for the future.
-      </p>
+      {import.meta.env.DEV && (
+        <p className="note">
+          Laptimes are entered manually in the (private) Manage section of the app. Integration with
+          iRacing's API is planned for the future.
+        </p>
+      )}
 
       <ul className={styles.sectionNav}>
         <li>
